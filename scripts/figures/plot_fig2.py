@@ -701,7 +701,7 @@ def build_figure2():
     ax_i.legend(loc="upper right", bbox_to_anchor=(1.02, 1.03), ncol=2, frameon=False, fontsize=5.3,
                 handlelength=0.85, columnspacing=0.45, handletextpad=0.22)
 
-    # --- PANEL j: Controlled H200 Accuracy vs Batched Runtime Footprint (Table S1 Part C) ---
+    # --- PANEL j: Controlled H200 Accuracy vs Batched Runtime (Exact Same-Model Pairs) ---
     panel_letter(fig, 145.6, 99.8, "j")
     ax_j = add_ax_mm(fig, 155.4, 105.5, 25.6, 31.0)
     style_ax(ax_j, grid_x=False, grid_y=False, tick_sz=6.2)
@@ -709,29 +709,22 @@ def build_figure2():
     vb_ra_vfm = float(np.mean(vfm_ra_s))
     vb_ra_fno = float(np.mean(fno_ra_s))
     vb_ra_un  = float(np.mean(un_ra_s))
-    vb_ra_nor = float(abl_ra["vibench"]["no_rfft_branch"]["test"]["r2"])
 
     j_pts = [
-        ("1D U-Net", eff_h200["Spectral 1D U-Net"]["ms_per_spectrum_bs256"], vb_ra_un,  AMBER,  "^", False, (0.088, vb_ra_un  - 0.001, "left")),
-        ("FNO-1D",   eff_h200["Spectral FNO-1D"]["ms_per_spectrum_bs256"],   vb_ra_fno, TEAL,   "s", False, (0.138, vb_ra_fno + 0.002, "left")),
-        ("−1D rFFT", eff_h200["VibraTrans-v2 (RoPE-DiT)"]["ms_per_spectrum_bs256"], vb_ra_nor, "#3B6C9E", "o", False, (1.85, vb_ra_nor - 0.0035, "right")),
-        ("VibraFM",  eff_h200["VibraTrans-v3 (SF-DiT)"]["ms_per_spectrum_bs256"],   vb_ra_vfm, BLUE_H, "o", True,  (1.85, vb_ra_vfm + 0.0025, "right")),
+        ("1D U-Net\n(0.07 ms)", eff_h200["Spectral 1D U-Net"]["ms_per_spectrum_bs256"], vb_ra_un,  AMBER,  "^", False, (0.095, vb_ra_un  + 0.0005, "left")),
+        ("FNO-1D\n(0.11 ms)",   eff_h200["Spectral FNO-1D"]["ms_per_spectrum_bs256"],   vb_ra_fno, TEAL,   "s", False, (0.145, vb_ra_fno + 0.0025, "left")),
+        ("VibraFM\n(2.60 ms)",  eff_h200["VibraTrans-v3 (SF-DiT)"]["ms_per_spectrum_bs256"], vb_ra_vfm, BLUE_H, "o", True, (1.85, vb_ra_vfm - 0.0020, "right")),
     ]
-    # Vertical link emphasizing <1.1% runtime overhead from adding 1D rFFT
-    ax_j.plot([j_pts[2][1], j_pts[3][1]], [j_pts[2][2], j_pts[3][2]], color=BLUE_H, lw=0.95, ls=":", zorder=2)
     for lbl_p, x_ms, y_r2, col_p, mk_p, filled_p, (tx, ty, ha_p) in j_pts:
-        ax_j.scatter([x_ms], [y_r2], s=36.0 if filled_p else 26.0, marker=mk_p,
+        ax_j.scatter([x_ms], [y_r2], s=38.0 if filled_p else 28.0, marker=mk_p,
                      fc=col_p if filled_p else "#FFFFFF", ec=INK if filled_p else col_p,
                      lw=0.75 if filled_p else 1.05, zorder=5 if filled_p else 4)
-        ax_j.text(tx, ty, lbl_p, ha=ha_p, va="center", fontsize=5.5,
-                  fontweight="bold", color=col_p if not filled_p else BLUE_H)
-
-    ax_j.text(2.20, 0.7375, "+1.1% time\n(2.1 GB)", ha="center", va="top",
-              fontsize=5.0, fontweight="bold", color=SUB)
+        ax_j.text(tx, ty, lbl_p, ha=ha_p, va="center", fontsize=5.4,
+                  fontweight="bold", color=col_p if not filled_p else BLUE_H, linespacing=1.08)
 
     ax_j.set_xscale("log")
     ax_j.set_xlim(0.045, 5.2)
-    ax_j.set_ylim(0.720, 0.768)
+    ax_j.set_ylim(0.718, 0.768)
     ax_j.set_xticks([0.1, 0.5, 2.5])
     ax_j.set_xticklabels(["0.1", "0.5", "2.5"], fontsize=6.0, fontweight="bold")
     ax_j.xaxis.set_minor_locator(plt.NullLocator())
