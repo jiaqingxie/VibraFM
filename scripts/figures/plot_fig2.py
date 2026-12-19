@@ -247,7 +247,7 @@ def build_figure2():
     abl_ir = json.loads((V3_CAMP / "analysis/ABLATION_V3_IR.json").read_text())
     abl_ra = json.loads((V3_CAMP / "analysis/ABLATION_V3_RAMAN.json").read_text())
     sc = json.loads((V3_CAMP / "analysis/SCALING_AND_FEWSHOT_V3.json").read_text())
-    pd_nfe = json.loads((V3_CAMP / "analysis/PROBE_D_MECHANISM_NFE.json").read_text())["part3_nfe_pareto"]
+    v3_nfe = json.loads((V3_CAMP / "analysis/V3_NFE_PARETO_AUDIT.json").read_text())["benchmarks"]
     pub_fu_ir = json.loads((V3_CAMP / "analysis/PUBLIC_FNO_UNET_IR.json").read_text())
     pub_fu_ra = json.loads((V3_CAMP / "analysis/PUBLIC_FNO_UNET_RA.json").read_text())
     pub_pc_ir = json.loads((V3_CAMP / "analysis/PUBLIC_PATCH_CONV_IR.json").read_text())
@@ -624,7 +624,7 @@ def build_figure2():
 
     vb_ir_s0 = json.loads((V3_CAMP / "runs/vt3_vb_phys_ir_s0/summary.json").read_text())
     ref_ni = vb_ir_s0["experimental"]["nist_unseen_481"]["dom1"]["r2"]
-    h_lbls = ["Full", "−FFT loss", "−1D rFFT", r"−$\tilde{\nu}$-RoPE"]
+    h_lbls = ["Full", "−FFT loss", "−1D rFFT", "−PhysWN"]
     h_vals = [
         ref_ni,
         abl_ir["vibench"]["no_fft_loss"]["nist_481_dom1"]["r2"],
@@ -671,8 +671,8 @@ def build_figure2():
     ax_i.fill_between(x_sc, y_fn_vb, y_vt_vb, color=BLUE_P, alpha=0.55, zorder=1)
     ax_i.axhline(y_fn_vb[-1], color=INK, lw=0.65, ls="--", zorder=2)
     ax_i.plot(x_sc, y_vt_vb, "o-", color=BLUE_H, mfc=BLUE_H, mec=INK, mew=0.45, lw=1.40, ms=4.4, zorder=5, label="VibraFM")
-    ax_i.plot(x_sc, y_ab_vb, "s-", color=BLUE_M, mfc="#FFFFFF", mec=BLUE_H, mew=0.85, lw=1.15, ms=3.8, zorder=4, label="−rFFT")
-    ax_i.plot(x_sc, y_fn_vb, "^-", color=TEAL, mfc="#FFFFFF", mec=TEAL, mew=0.85, lw=1.15, ms=3.9, zorder=3, label="FNO-1D")
+    ax_i.plot(x_sc, y_ab_vb, "s-", color=BLUE_M, mfc="#FFFFFF", mec=BLUE_H, mew=0.85, lw=1.15, ms=3.8, zorder=4, label="Attn (V2)")
+    ax_i.plot(x_sc, y_fn_vb, "^-", color=TEAL, mfc="#FFFFFF", mec=TEAL, mew=0.85, lw=1.15, ms=3.9, zorder=3, label="FNO (clean)")
 
     ax_i.set_xlim(-0.32, 3.32)
     ax_i.set_ylim(0.73, 0.854)
@@ -691,13 +691,13 @@ def build_figure2():
 
     ode_keys = ["euler_16", "euler_8", "euler_4", "euler_2", "euler_1"]
     for ds_k, col_d, mk_d, lbl_d in [
-        ("qm9s_ir2ra",    ROSE_H, "s", "QM9S"),
-        ("vibench_ir2ra", BLUE_H, "o", "ViBench"),
+        ("qm9s_ir2ra_dir",    ROSE_H, "s", "QM9S"),
+        ("vibench_ir2ra_dir", BLUE_H, "o", "ViBench"),
     ]:
-        d_sub = pd_nfe[ds_k]
-        xs_ode = [d_sub[k]["spectra_per_sec"] / 1000.0 for k in ode_keys]
+        d_sub = v3_nfe[ds_k]["solvers"]
+        xs_ode = [d_sub[k]["spectra_per_sec"] for k in ode_keys]
         ys_ode = [d_sub[k]["r2"] for k in ode_keys]
-        x_1s = d_sub["direct_1step"]["spectra_per_sec"] / 1000.0
+        x_1s = d_sub["direct_1step"]["spectra_per_sec"]
         y_1s = d_sub["direct_1step"]["r2"]
 
         ax_j.plot(xs_ode, ys_ode, f"{mk_d}-", color=col_d, mfc="#FFFFFF", mec=col_d,
@@ -705,24 +705,26 @@ def build_figure2():
         ax_j.plot([x_1s, x_1s], [ys_ode[-1], y_1s], color=col_d, lw=0.72, ls=":", alpha=0.80, zorder=2)
         ax_j.scatter([x_1s], [y_1s], s=30.0, marker=mk_d, fc=col_d, ec=INK, lw=0.65, zorder=6, label=lbl_d)
 
-        ax_j.text(xs_ode[0], ys_ode[0] + 0.048, "16", ha="center", va="bottom",
-                  fontsize=5.5, fontweight="bold", color=col_d)
-        if ds_k == "qm9s_ir2ra":
-            ax_j.text(xs_ode[-1] * 1.24, ys_ode[-1] + 0.005, "1", ha="left", va="center",
+        if ds_k == "qm9s_ir2ra_dir":
+            ax_j.text(xs_ode[0], ys_ode[0] - 0.048, "16", ha="center", va="top",
+                      fontsize=5.5, fontweight="bold", color=col_d)
+            ax_j.text(xs_ode[-1] * 1.18, ys_ode[-1] + 0.020, "1", ha="left", va="center",
                       fontsize=5.5, fontweight="bold", color=col_d)
         else:
-            ax_j.text(xs_ode[-1], ys_ode[-1] - 0.052, "1", ha="center", va="top",
+            ax_j.text(xs_ode[0], ys_ode[0] + 0.048, "16", ha="center", va="bottom",
+                      fontsize=5.5, fontweight="bold", color=col_d)
+            ax_j.text(xs_ode[-1] * 1.18, ys_ode[-1] - 0.015, "1", ha="left", va="center",
                       fontsize=5.5, fontweight="bold", color=col_d)
 
     ax_j.set_xscale("log")
-    ax_j.set_xlim(0.18, 13.5)
-    ax_j.set_ylim(0.0, 1.05)
-    ax_j.set_xticks([0.3, 1, 3, 10])
-    ax_j.set_xticklabels(["0.3", "1", "3", "10"], fontsize=6.0, fontweight="bold")
+    ax_j.set_xlim(14.0, 720.0)
+    ax_j.set_ylim(-0.02, 1.05)
+    ax_j.set_xticks([25, 100, 400])
+    ax_j.set_xticklabels(["25", "100", "400"], fontsize=6.0, fontweight="bold")
     ax_j.xaxis.set_minor_locator(plt.NullLocator())
     ax_j.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
     ax_j.set_yticklabels(["0", "0.25", "0.50", "0.75", "1.0"], fontsize=6.0, fontweight="bold")
-    ax_j.set_xlabel(r"Throughput (k spec $\mathrm{s}^{-1}$)", fontsize=6.4, fontweight="bold", labelpad=1.6)
+    ax_j.set_xlabel(r"Batch rate (spec $\mathrm{s}^{-1}$)", fontsize=6.2, fontweight="bold", labelpad=1.6)
     ax_j.set_ylabel(r"IR $\rightarrow$ Ra $R^2$", fontsize=6.5, fontweight="bold", labelpad=1.2)
     h_ode = plt.Line2D([], [], color=SUB, marker="o", mfc="#FFFFFF", mec=SUB, mew=0.85, lw=1.0, ms=3.5, label="ODE")
     hs, ls = ax_j.get_legend_handles_labels()

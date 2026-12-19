@@ -176,7 +176,7 @@ def draw_mini_pie(fig, cx_mm, cy_mm, r_mm, frac, col_main, pct_lbl):
 def build_figure6():
     v3 = json.loads((V3_CAMP / "analysis/MASTER_RESULTS_V3.json").read_text())
     pc = json.loads((V3_CAMP / "analysis/PROBE_C_CYCLE_UNC_TTPC.json").read_text())
-    pd_nfe = json.loads((V3_CAMP / "analysis/PROBE_D_MECHANISM_NFE.json").read_text())["part3_nfe_pareto"]
+    v3_nfe = json.loads((V3_CAMP / "analysis/V3_NFE_PARETO_AUDIT.json").read_text())["benchmarks"]
     conf = v3["conformal_9bench"]
     cache = np.load(V3_CAMP / "analysis/fig6_trustworthy_cache.npz")
     cases = json.loads((V3_CAMP / "analysis/fig6_trustworthy_cases.json").read_text())
@@ -475,7 +475,6 @@ def build_figure6():
     ax_g = add_ax_mm(fig, 13.0, 114.2, 49.4, 37.6)
     style_ax(ax_g, tick_sz=7.9, keep_right=True)
 
-    v3_qm_r2 = float(np.mean([json.loads((V3_CAMP / f"runs/vt3_qm9s_phys_ir_s{s}/summary.json").read_text())["test"]["r2"] for s in range(4)]))
     v3_ir_r2 = v3["computed"]["vibench_full"]["ir"]["summary"]["r2"]["mean"]
     v3_ra_r2 = v3["computed"]["vibench_full"]["raman"]["summary"]["r2"]["mean"]
     bi_4 = v3["bidir_sfdit_4seed"]
@@ -484,9 +483,13 @@ def build_figure6():
     g_lbls = ["16", "8", "4", "2", "1", "1-step"]
     xg = np.arange(len(g_lbls))
 
-    qm_r2 = [pd_nfe["qm9s_ir2ra"][k]["r2"] for k in ode_keys] + [v3_qm_r2]
-    vb_r2 = [pd_nfe["vibench_ir2ra"][k]["r2"] for k in ode_keys] + [bi_4["ir2ra_r2"]["mean"]]
-    vb_ms = [pd_nfe["vibench_ir2ra"][k]["ms_per_spectrum"] for k in ode_keys] + [pd_nfe["vibench_ir2ra"]["direct_1step"]["ms_per_spectrum"]]
+    qm_sol = v3_nfe["qm9s_ir2ra_dir"]["solvers"]
+    vb_sol = v3_nfe["vibench_ir2ra_dir"]["solvers"]
+    vb_speedup = v3_nfe["vibench_ir2ra_dir"]["speedup_euler16_over_direct1step"]
+
+    qm_r2 = [qm_sol[k]["r2"] for k in ode_keys] + [qm_sol["direct_1step"]["r2"]]
+    vb_r2 = [vb_sol[k]["r2"] for k in ode_keys] + [vb_sol["direct_1step"]["r2"]]
+    vb_ms = [vb_sol[k]["ms_per_spectrum"] for k in ode_keys] + [vb_sol["direct_1step"]["ms_per_spectrum"]]
 
     ax_g.axvline(4.5, color="#CBD5E1", lw=0.82, ls=":", zorder=1)
     ax_g.plot(xg[:5], qm_r2[:5], "s-",  color=AMETHYST, lw=1.45, ms=4.5, mfc=AMETHYST, mec=INK, mew=0.48, label="QM9S $R^2$", zorder=4)
@@ -516,12 +519,14 @@ def build_figure6():
     ax_gr.spines["right"].set_linewidth(0.84)
     ax_gr.tick_params(axis="y", colors=TERRA, width=0.72, length=2.3, labelsize=7.9, pad=1.4)
 
-    ax_gr.plot(xg, vb_ms, "^-", color=TERRA, lw=1.50, ms=4.8, mfc=TERRA, mec=INK, mew=0.48, label="Latency", zorder=3)
-    ax_gr.text(0.12, vb_ms[0] + 0.08, "1.82 ms", ha="left", va="bottom", fontsize=7.3, fontweight="bold", color=TERRA)
-    ax_gr.text(4.74, vb_ms[-1] + 0.14, "0.12 ms\n(14.7×)", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=TERRA)
-    ax_gr.set_ylim(0.0, 2.30)
-    ax_gr.set_yticks([0.0, 1.0, 2.0])
-    ax_gr.set_ylabel("Latency (ms)", fontsize=8.2, fontweight="bold", color=TERRA, labelpad=1.5)
+    ax_gr.plot(xg, vb_ms, "^-", color=TERRA, lw=1.50, ms=4.8, mfc=TERRA, mec=INK, mew=0.48, label="Mean time", zorder=3)
+    ax_gr.text(0.14, vb_ms[0] + 1.6, f"{vb_ms[0]:.1f} ms", ha="left", va="bottom", fontsize=7.2, fontweight="bold", color=TERRA)
+    ax_gr.text(5.28, vb_ms[-1] + 2.6, f"{vb_ms[-1]:.2f} ms\n({vb_speedup:.1f}×)", ha="right", va="bottom",
+               fontsize=7.0, fontweight="bold", color=TERRA,
+               bbox=dict(fc="#FFFFFF", ec="none", alpha=0.85, pad=0.05), zorder=7)
+    ax_gr.set_ylim(0.0, 50.0)
+    ax_gr.set_yticks([0, 20, 40])
+    ax_gr.set_ylabel("Batch mean (ms/spec)", fontsize=8.0, fontweight="bold", color=TERRA, labelpad=1.5)
 
     h1, l1 = ax_g.get_legend_handles_labels()
     h2, l2 = ax_gr.get_legend_handles_labels()
