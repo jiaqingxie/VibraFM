@@ -1,0 +1,381 @@
+{
+  "device": "cuda",
+  "sfdit_division_of_labor": {
+    "ir": {
+      "n_seeds": 4,
+      "dft_dom0": [
+        {
+          "layer": 1,
+          "spec_share": 0.6598305350985713,
+          "spec_norm": 1.8366025686264038,
+          "attn_norm": 0.9469181001186371
+        },
+        {
+          "layer": 2,
+          "spec_share": 0.6814978995393846,
+          "spec_norm": 2.3464674949645996,
+          "attn_norm": 1.1063385903835297
+        },
+        {
+          "layer": 3,
+          "spec_share": 0.6998013809128248,
+          "spec_norm": 2.707865536212921,
+          "attn_norm": 1.1675492227077484
+        },
+        {
+          "layer": 4,
+          "spec_share": 0.6864643246217979,
+          "spec_norm": 3.0358421206474304,
+          "attn_norm": 1.3891693651676178
+        },
+        {
+          "layer": 5,
+          "spec_share": 0.6509521194968381,
+          "spec_norm": 3.5491382479667664,
+          "attn_norm": 1.9001586139202118
+        },
+        {
+          "layer": 6,
+          "spec_share": 0.6155863810572525,
+          "spec_norm": 4.097565174102783,
+          "attn_norm": 2.553638517856598
+        },
+        {
+          "layer": 7,
+          "spec_share": 0.6304504051655655,
+          "spec_norm": 5.2579100131988525,
+          "attn_norm": 3.1507791876792908
+        },
+        {
+          "layer": 8,
+          "spec_share": 0.5144288556509056,
+          "spec_norm": 8.272655248641968,
+          "attn_norm": 8.463445663452148
+        }
+      ],
+      "nist_exp_dom1": [
+        {
+          "layer": 1,
+          "spec_share": 0.5890131992472563,
+          "spec_norm": 2.7096230387687683,
+          "attn_norm": 1.8862294554710388
+        },
+        {
+          "layer": 2,
+          "spec_share": 0.6249593800994595,
+          "spec_norm": 3.901390552520752,
+          "attn_norm": 2.3451252579689026
+        },
+        {
+          "layer": 3,
+          "spec_share": 0.6243345306516853,
+          "spec_norm": 4.6059194803237915,
+          "attn_norm": 2.7884432673454285
+        },
+        {
+          "layer": 4,
+          "spec_share": 0.6201566249465036,
+          "spec_norm": 5.343599438667297,
+          "attn_norm": 3.2814584970474243
+        },
+        {
+          "layer": 5,
+          "spec_share": 0.5956592703797942,
+          "spec_norm": 6.170984148979187,
+          "attn_norm": 4.199239432811737
+        },
+        {
+          "layer": 6,
+          "spec_share": 0.5438811741120577,
+          "spec_norm": 7.635609865188599,
+          "attn_norm": 6.436020851135254
+        },
+        {
+          "layer": 7,
+          "spec_share": 0.5735306904584665,
+          "spec_norm": 10.92617678642273,
+          "attn_norm": 8.173633575439453
+        },
+        {
+          "layer": 8,
+          "spec_share": 0.46250599028269057,
+          "spec_norm": 17.766948223114014,
+          "attn_norm": 21.260578632354736
+        }
+      ]
+    },
+    "raman": {
+      "n_seeds": 4,
+      "dft_dom0": [
+        {
+          "layer": 1,
+          "spec_share": 0.7359558686509438,
+          "spec_norm": 2.471084415912628,
+          "attn_norm": 0.884348914027214
+        },
+        {
+          "layer": 2,
+          "spec_share": 0.7067077018568453,
+          "spec_norm": 2.774727523326874,
+          "attn_norm": 1.1578235924243927
+        },
+        {
+          "layer": 3,
+          "spec_share": 0.6838157481228202,
+          "spec_norm": 3.062954604625702,
+          "attn_norm": 1.4184881150722504
+        },
+        {
+          "layer": 4,
+          "spec_share": 0.6943224984465564,
+          "spec_norm": 3.2868597507476807,
+          "attn_norm": 1.447182148694992
+        },
+        {
+          "layer": 5,
+          "spec_share": 0.6713178262184212,
+          "spec_norm": 3.700859785079956,
+          "attn_norm": 1.8320279121398926
+        },
+        {
+          "layer": 6,
+          "spec_share": 0.6611287294426815,
+          "spec_norm": 4.163228631019592,
+          "attn_norm": 2.152618557214737
+        },
+        {
+          "layer": 7,
+          "spec_share": 0.6667417964071848,
+          "spec_norm": 5.772969365119934,
+          "attn_norm": 2.8899139165878296
+        },
+        {
+          "layer": 8,
+          "spec_share": 0.6375058472560174,
+          "spec_norm": 14.886634349822998,
+          "attn_norm": 8.410001754760742
+        }
+      ],
+      "sdbs_exp_dom1": [
+        {
+          "layer": 1,
+          "spec_share": 0.619413745758223,
+          "spec_norm": 2.984666585922241,
+          "attn_norm": 1.8382383286952972
+        },
+        {
+          "layer": 2,
+          "spec_share": 0.6353712996263633,
+          "spec_norm": 4.259372889995575,
+          "attn_norm": 2.444182276725769
+        },
+        {
+          "layer": 3,
+          "spec_share": 0.6319907625130036,
+          "spec_norm": 5.198957204818726,
+          "attn_norm": 3.035029113292694
+        },
+        {
+          "layer": 4,
+          "spec_share": 0.6507566289697708,
+          "spec_norm": 5.9927380084991455,
+          "attn_norm": 3.217745542526245
+        },
+        {
+          "layer": 5,
+          "spec_share": 0.6149035728626568,
+          "spec_norm": 6.9913569688797,
+          "attn_norm": 4.420071482658386
+        },
+        {
+          "layer": 6,
+          "spec_share": 0.5994321941131793,
+          "spec_norm": 8.195537090301514,
+          "attn_norm": 5.4793864488601685
+        },
+        {
+          "layer": 7,
+          "spec_share": 0.5761990985155314,
+          "spec_norm": 11.445687532424927,
+          "attn_norm": 8.43052363395691
+        },
+        {
+          "layer": 8,
+          "spec_share": 0.5621124644314941,
+          "spec_norm": 23.810957431793213,
+          "attn_norm": 18.4658203125
+        }
+      ]
+    }
+  },
+  "sdbs_oh_mechanism_v3_sa": {
+    "n": 54,
+    "n_oh": 24,
+    "n_seeds": 4,
+    "attention": {
+      "direct_oh_3100_3680": {
+        "oh_pos_mean": 0.18873246014118195,
+        "oh_neg_mean": 0.17002429068088531,
+        "ratio_pos_over_neg": 1.1100322682427,
+        "mwu_p": 0.0001238324203504455
+      },
+      "co_stretch_1000_1300": {
+        "oh_pos_mean": 0.09641111642122269,
+        "oh_neg_mean": 0.09329085052013397,
+        "ratio_pos_over_neg": 1.0334465336013843,
+        "mwu_p": 0.31685266354033126
+      },
+      "coh_bend_1250_1500": {
+        "oh_pos_mean": 0.10620240122079849,
+        "oh_neg_mean": 0.10501261055469513,
+        "ratio_pos_over_neg": 1.011329882635237,
+        "mwu_p": 0.7739376469563977
+      },
+      "fingerprint_600_1500": {
+        "oh_pos_mean": 0.28689101338386536,
+        "oh_neg_mean": 0.28012022376060486,
+        "ratio_pos_over_neg": 1.0241709766280107,
+        "mwu_p": 0.2330919213592919
+      },
+      "ch_stretch_2800_3030": {
+        "oh_pos_mean": 0.1046924889087677,
+        "oh_neg_mean": 0.14327217638492584,
+        "ratio_pos_over_neg": 0.7307244452003614,
+        "mwu_p": 0.00045205831390849856
+      },
+      "silent_ctrl_1900_2250": {
+        "oh_pos_mean": 0.048250872641801834,
+        "oh_neg_mean": 0.04869508370757103,
+        "ratio_pos_over_neg": 0.990877498492212,
+        "mwu_p": 0.23998504304754498
+      }
+    },
+    "causal_masking": {
+      "direct_oh_3100_3680": {
+        "rel_drop_mean_pct_4seed": -14.461743516213636,
+        "rel_drop_mean_pct_sd": 16.912248857191344,
+        "rel_drop_max_pct_4seed": -38.64636709360667,
+        "wilcoxon_p": 0.704756498336792
+      },
+      "co_stretch_1000_1300": {
+        "rel_drop_mean_pct_4seed": -9.591617787903445,
+        "rel_drop_mean_pct_sd": 9.148004087932234,
+        "rel_drop_max_pct_4seed": -9.276778619974552,
+        "wilcoxon_p": 0.2405325174331665
+      },
+      "coh_bend_1250_1500": {
+        "rel_drop_mean_pct_4seed": -1.526246740102359,
+        "rel_drop_mean_pct_sd": 5.296415546482461,
+        "rel_drop_max_pct_4seed": 0.5672048750528969,
+        "wilcoxon_p": 0.6230943202972412
+      },
+      "fingerprint_600_1500": {
+        "rel_drop_mean_pct_4seed": -25.948772896326986,
+        "rel_drop_mean_pct_sd": 9.263913974064295,
+        "rel_drop_max_pct_4seed": -23.466518186898014,
+        "wilcoxon_p": 0.00017547607421875
+      },
+      "ch_stretch_2800_3030": {
+        "rel_drop_mean_pct_4seed": -12.224508943637042,
+        "rel_drop_mean_pct_sd": 12.79410105250638,
+        "rel_drop_max_pct_4seed": -13.26911874350607,
+        "wilcoxon_p": 0.011516094207763672
+      },
+      "silent_ctrl_1900_2250": {
+        "rel_drop_mean_pct_4seed": 0.5821963203503704,
+        "rel_drop_mean_pct_sd": 0.22832287979564006,
+        "rel_drop_max_pct_4seed": 0.2518079207661177,
+        "wilcoxon_p": 0.0007423162460327148
+      }
+    }
+  },
+  "qm9s_refined_causal": {
+    "model_tag": "VibraTrans-v3 (4 seeds)",
+    "adj_blueshift_mean_cm1": -0.44,
+    "adj_blueshift_pos_count": 0,
+    "adj_blueshift_max_cm1": 0.25,
+    "non_blueshift_mean_cm1": 0.09615384615384616,
+    "ctrl_shift_mean_cm1": -0.01,
+    "wilcoxon_p_adj_blueshift": 0.6604070693155764,
+    "mwu_p_adj_gt_non": 0.7090840106425969,
+    "attn_co_to_cc_unsat": 0.10394737124443054,
+    "attn_co_to_cc_sat": 0.019359447062015533,
+    "attn_ratio": 5.369332978267339,
+    "wilcoxon_p_attn": 5.960464477539063e-08,
+    "per_pair_adj_blueshift": [
+      0.25,
+      0.0,
+      -12.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.5,
+      0.0,
+      0.25,
+      0.25,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "per_pair_non_blueshift": [
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      -0.25,
+      0.25,
+      0.0,
+      0.75,
+      0.0
+    ]
+  },
+  "efficiency": {
+    "gpu_name": "NVIDIA H200",
+    "models": {
+      "VibraTrans-v3 (SF-DiT)": {
+        "params": 22413186,
+        "peak_vram_mb_bs256": 2094.4599609375,
+        "spectra_per_sec_bs256": 384.2036415703154,
+        "ms_per_spectrum_bs256": 2.6027863658782735,
+        "ms_per_spectrum_bs1": 21.152736004441977
+      },
+      "VibraTrans-v2 (RoPE-DiT)": {
+        "params": 22641794,
+        "peak_vram_mb_bs256": 2073.99560546875,
+        "spectra_per_sec_bs256": 388.48529268709814,
+        "ms_per_spectrum_bs256": 2.574100020835128,
+        "ms_per_spectrum_bs1": 13.185659954324365
+      },
+      "Spectral FNO-1D": {
+        "params": 22775425,
+        "peak_vram_mb_bs256": 1315.12744140625,
+        "spectra_per_sec_bs256": 9293.048971397391,
+        "ms_per_spectrum_bs256": 0.10760730983747635,
+        "ms_per_spectrum_bs1": 6.3210363779217005
+      },
+      "Spectral 1D U-Net": {
+        "params": 21299457,
+        "peak_vram_mb_bs256": 1405.03369140625,
+        "spectra_per_sec_bs256": 14369.219808649705,
+        "ms_per_spectrum_bs256": 0.0695932008360008,
+        "ms_per_spectrum_bs1": 4.180459678173065
+      }
+    }
+  }
+}

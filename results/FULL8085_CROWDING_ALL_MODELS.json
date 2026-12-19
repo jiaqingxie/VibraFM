@@ -1,0 +1,562 @@
+{
+  "models": {
+    "vibrafm_ir_direct": {
+      "overall_top1": 76.23995052566481,
+      "overall_mrr": 85.0910977501696,
+      "iso_top1": 83.97234443746072,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 78.79140034863451
+        },
+        "2": {
+          "n": 722,
+          "top1": 73.82271468144043
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 72.26775956284153
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 79.41176470588235
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 75.87719298245614
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 86.28808864265928
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 86.20218579234972
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 90.13840830449827
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 82.38688827331487
+        }
+      }
+    },
+    "vibrafm_ir_dual": {
+      "overall_top1": 77.06864564007421,
+      "overall_mrr": 85.72577613825177,
+      "iso_top1": 84.20804525455688,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 79.43056362579895
+        },
+        "2": {
+          "n": 722,
+          "top1": 74.23822714681441
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 72.95081967213115
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 80.44982698961938
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 76.84672206832872
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 86.56509695290858
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 85.10928961748634
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 90.83044982698962
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 82.77931671283471
+        }
+      }
+    },
+    "vibrafm_ra_direct": {
+      "overall_top1": 69.44959802102659,
+      "overall_mrr": 80.05367581700187,
+      "iso_top1": 79.85543683218101,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 73.09703660662406
+        },
+        "2": {
+          "n": 722,
+          "top1": 67.86703601108033
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 66.39344262295081
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 74.5674740484429
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 68.09787626962142
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 83.79501385041551
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 83.33333333333334
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 87.5432525951557
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 77.5854108956602
+        }
+      }
+    },
+    "vibrafm_ra_dual": {
+      "overall_top1": 73.55596784168212,
+      "overall_mrr": 82.88932490050243,
+      "iso_top1": 82.79384035197988,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 76.11853573503777
+        },
+        "2": {
+          "n": 722,
+          "top1": 69.39058171745152
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 69.67213114754098
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 78.89273356401384
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 73.17636195752539
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 83.93351800554017
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 84.69945355191257
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 89.27335640138409
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 81.4173591874423
+        }
+      }
+    },
+    "vib2mol_matched_ir": {
+      "overall_top1": 70.53803339517624,
+      "overall_mrr": 81.13771752255943,
+      "iso_top1": 83.8152105593966,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 70.19174898314932
+        },
+        "2": {
+          "n": 722,
+          "top1": 68.00554016620498
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 61.74863387978142
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 75.25951557093425
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 71.95290858725761
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 85.59556786703601
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 85.24590163934425
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 88.23529411764706
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 82.68698060941828
+        }
+      }
+    },
+    "vib2mol_matched_ra": {
+      "overall_top1": 67.4582560296846,
+      "overall_mrr": 78.65752847017498,
+      "iso_top1": 82.73098680075425,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 67.75130737943056
+        },
+        "2": {
+          "n": 722,
+          "top1": 64.26592797783933
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 61.065573770491795
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 76.64359861591696
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 67.72853185595568
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 85.18005540166205
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 84.2896174863388
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 89.96539792387543
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 81.09418282548476
+        }
+      }
+    },
+    "vibraclip_matched_ir": {
+      "overall_top1": 64.52690166975881,
+      "overall_mrr": 76.7012389572492,
+      "iso_top1": 77.73412947831552,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 66.99593259732714
+        },
+        "2": {
+          "n": 722,
+          "top1": 61.35734072022161
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 61.74863387978142
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 70.41522491349481
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 63.75807940904894
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 85.0415512465374
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 83.7431693989071
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 87.37024221453287
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 74.21514312096029
+        }
+      }
+    },
+    "vibraclip_matched_ra": {
+      "overall_top1": 69.56091527520098,
+      "overall_mrr": 80.22170844177968,
+      "iso_top1": 82.96668761785041,
+      "all_crowding": {
+        "1": {
+          "n": 1721,
+          "top1": 67.98373038930853
+        },
+        "2": {
+          "n": 722,
+          "top1": 64.9584487534626
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 67.75956284153006
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 73.1833910034602
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 70.77562326869807
+        }
+      },
+      "sf_crowding": {
+        "2": {
+          "n": 722,
+          "top1": 86.42659279778393
+        },
+        "3\u20135": {
+          "n": 732,
+          "top1": 86.0655737704918
+        },
+        "6\u201310": {
+          "n": 578,
+          "top1": 88.4083044982699
+        },
+        ">10": {
+          "n": 4332,
+          "top1": 81.14035087719299
+        }
+      }
+    }
+  },
+  "hero_isomers_top15": [
+    {
+      "te_idx": 836,
+      "smiles": "N[C@@H]1CC[C@H](C(=O)O)C1",
+      "formula": "C6H11NO2",
+      "n_isomers": 174,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 6,
+      "rank_v2m_matched_all": 7,
+      "cos_virtual": 0.7384704947471619,
+      "has_co": true,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 2228,
+      "smiles": "O=C1NC2CC(O)C12O",
+      "formula": "C5H7NO3",
+      "n_isomers": 57,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 5,
+      "rank_v2m_matched_all": 6,
+      "cos_virtual": 0.8456476330757141,
+      "has_co": true,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 3014,
+      "smiles": "CCC12C3C4CC3N1C42",
+      "formula": "C8H11N",
+      "n_isomers": 43,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 5,
+      "rank_v2m_matched_all": 12,
+      "cos_virtual": 0.8164107799530029,
+      "has_co": false,
+      "has_eth": false,
+      "has_oh": false
+    },
+    {
+      "te_idx": 3567,
+      "smiles": "OCC1C2C3C(O)C2N13",
+      "formula": "C6H9NO2",
+      "n_isomers": 220,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 5,
+      "rank_v2m_matched_all": 26,
+      "cos_virtual": 0.7233937382698059,
+      "has_co": false,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 6164,
+      "smiles": "CCOC1C(C)CC1C",
+      "formula": "C8H16O",
+      "n_isomers": 41,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 5,
+      "rank_v2m_matched_all": 34,
+      "cos_virtual": 0.7048740983009338,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": false
+    },
+    {
+      "te_idx": 1767,
+      "smiles": "CC1CN1C1C(O)C1O",
+      "formula": "C6H11NO2",
+      "n_isomers": 174,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 5,
+      "rank_v2m_matched_all": 23,
+      "cos_virtual": 0.621738851070404,
+      "has_co": false,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 461,
+      "smiles": "OCC[C@H]1C[C@@]12CCO2",
+      "formula": "C7H12O2",
+      "n_isomers": 206,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 4,
+      "rank_v2m_matched_all": 8,
+      "cos_virtual": 0.8608641028404236,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": true
+    },
+    {
+      "te_idx": 2455,
+      "smiles": "CC1COCC(C)C1O",
+      "formula": "C7H14O2",
+      "n_isomers": 100,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 4,
+      "rank_v2m_matched_all": 17,
+      "cos_virtual": 0.7963165044784546,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": true
+    },
+    {
+      "te_idx": 5843,
+      "smiles": "CC(O)C1OC2CC21C",
+      "formula": "C7H12O2",
+      "n_isomers": 206,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 4,
+      "rank_v2m_matched_all": 5,
+      "cos_virtual": 0.7637521624565125,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": true
+    },
+    {
+      "te_idx": 367,
+      "smiles": "C[C@@H](CO)C(=O)CC=O",
+      "formula": "C6H10O3",
+      "n_isomers": 107,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 4,
+      "rank_v2m_matched_all": 4,
+      "cos_virtual": 0.7605310082435608,
+      "has_co": true,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 2285,
+      "smiles": "CCC12CC1(C)C(=O)N2",
+      "formula": "C7H11NO",
+      "n_isomers": 187,
+      "rank_direct_sf": 4,
+      "rank_v2m_matched_sf": 3,
+      "rank_v2m_matched_all": 3,
+      "cos_virtual": 0.9007019400596619,
+      "has_co": true,
+      "has_eth": false,
+      "has_oh": false
+    },
+    {
+      "te_idx": 2198,
+      "smiles": "CC1OC2(CO)CC1C2",
+      "formula": "C7H12O2",
+      "n_isomers": 206,
+      "rank_direct_sf": 4,
+      "rank_v2m_matched_sf": 3,
+      "rank_v2m_matched_all": 38,
+      "cos_virtual": 0.7903813719749451,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": true
+    },
+    {
+      "te_idx": 140,
+      "smiles": "C#CCC(=O)[C@@H](C)CO",
+      "formula": "C7H10O2",
+      "n_isomers": 208,
+      "rank_direct_sf": 3,
+      "rank_v2m_matched_sf": 3,
+      "rank_v2m_matched_all": 3,
+      "cos_virtual": 0.9018002152442932,
+      "has_co": true,
+      "has_eth": false,
+      "has_oh": true
+    },
+    {
+      "te_idx": 1017,
+      "smiles": "CC1CC(C#N)C2OC12",
+      "formula": "C7H9NO",
+      "n_isomers": 195,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 3,
+      "rank_v2m_matched_all": 4,
+      "cos_virtual": 0.912929892539978,
+      "has_co": false,
+      "has_eth": true,
+      "has_oh": false
+    },
+    {
+      "te_idx": 2269,
+      "smiles": "CC12CC3(C)C1CCC23",
+      "formula": "C9H14",
+      "n_isomers": 21,
+      "rank_direct_sf": 2,
+      "rank_v2m_matched_sf": 3,
+      "rank_v2m_matched_all": 5,
+      "cos_virtual": 0.8834826350212097,
+      "has_co": false,
+      "has_eth": false,
+      "has_oh": false
+    }
+  ],
+  "seconds": 953.6546988487244
+}
