@@ -22,13 +22,13 @@ vibrafm demo --output-dir outputs/synthetic-demo
 
 All experiment scripts reside in `scripts/` and match the exact hyperparameters reported in the manuscript Methods:
 
-- **Pretrain directional VibraFM (`SF-DiT`, 22.41M) on ViBench-Full (64,582 train pairs)**:
+- **Pretrain directional VibraFM (22.41M) on ViBench-Full (64,582 train pairs)**:
   `python scripts/train_v3.py --dataset vibench_full --source ir --seed 0 --phys-aug --eval-exp`
 - **Train unified bidirectional `Bidir-VibraFM` (22.41M serving both directions)**:
   `python scripts/train_v3_bidir.py --seed 0`
 - **Controlled public translation baselines ($\le 22.8\text{M}$, identical `PhysAug` + `L_MSSpec`)**:
   `python scripts/run_public_baselines_v3.py` and `python scripts/run_qm_public_baselines_v3.py`
-- **Asymmetric mineral Cross-Grid `SF-DiT` (RRUFF-Processed & SpectroGen-RRUFF)**:
+- **Asymmetric mineral Cross-Grid Spectral-Fourier (RRUFF-Processed & SpectroGen-RRUFF)**:
   `python scripts/rruff_v3_4seed.py`
 - **Controlled ablations & training-fraction scaling**:
   `python scripts/ablate_v3.py` and `python scripts/run_scaling_and_fewshot_v3.py`

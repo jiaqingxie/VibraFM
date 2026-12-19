@@ -195,7 +195,7 @@ def build_figure3():
     ax_a1.set_xticklabels(["L1", "L2", "L4", "L6", "L8"], fontsize=6.3, fontweight="bold")
     ax_a1.set_yticks([45, 55, 65, 75])
     ax_a1.set_ylabel("1D rFFT share (%)", fontsize=6.9, fontweight="bold", labelpad=1.2)
-    ax_a1.set_xlabel("SF-DiT layer", fontsize=6.8, fontweight="bold", labelpad=1.4)
+    ax_a1.set_xlabel("Transformer layer", fontsize=6.8, fontweight="bold", labelpad=1.4)
     ax_a1.set_title("Depth allocation", fontsize=6.9, fontweight="bold", color=INK, pad=2.6)
     ax_a1.legend(loc="lower left", frameon=False, fontsize=5.1, handlelength=1.15,
                  borderpad=0.04, labelspacing=0.13, handletextpad=0.22)

@@ -176,7 +176,6 @@ def draw_mini_pie(fig, cx_mm, cy_mm, r_mm, frac, col_main, pct_lbl):
 def build_figure6():
     v3 = json.loads((V3_CAMP / "analysis/MASTER_RESULTS_V3.json").read_text())
     pc = json.loads((V3_CAMP / "analysis/PROBE_C_CYCLE_UNC_TTPC.json").read_text())
-    v3_nfe = json.loads((V3_CAMP / "analysis/V3_NFE_PARETO_AUDIT.json").read_text())["benchmarks"]
     conf = v3["conformal_9bench"]
     cache = np.load(V3_CAMP / "analysis/fig6_trustworthy_cache.npz")
     cases = json.loads((V3_CAMP / "analysis/fig6_trustworthy_cases.json").read_text())
@@ -470,68 +469,64 @@ def build_figure6():
     #   Tightened seamlessly below Row 2, ENLARGED bold typography, ZERO shading, ZERO text boxes!
     # =========================================================================
 
-    # --- PANEL g: Ultra-Intuitive Dual-Y-Axis (ODE 16 -> 1 -> 1-Step, QM9S + ViBench + Latency!) ---
+    # --- PANEL g: 95% Split-Conformal Bound Sharpness (% of Global Constant Bound, 200 MC Splits) ---
     panel_letter(fig, 1.8, 110.2, "g")
     ax_g = add_ax_mm(fig, 13.0, 114.2, 49.4, 37.6)
-    style_ax(ax_g, tick_sz=7.9, keep_right=True)
+    style_ax(ax_g, tick_sz=7.9)
 
     v3_ir_r2 = v3["computed"]["vibench_full"]["ir"]["summary"]["r2"]["mean"]
     v3_ra_r2 = v3["computed"]["vibench_full"]["raman"]["summary"]["r2"]["mean"]
     bi_4 = v3["bidir_sfdit_4seed"]
 
-    ode_keys = ["euler_16", "euler_8", "euler_4", "euler_2", "euler_1"]
-    g_lbls = ["16", "8", "4", "2", "1", "1-step"]
-    xg = np.arange(len(g_lbls))
+    def conformal_sharpness_curve(err, u, alpha=0.05, n_splits=200, seed=42):
+        rng = np.random.default_rng(seed)
+        n = len(err)
+        n_cal = n // 2
+        med_l, a50_l, a25_l = [], [], []
+        for _ in range(n_splits):
+            perm = rng.permutation(n)
+            cal, te = perm[:n_cal], perm[n_cal:]
+            sc = err[cal] / (u[cal] + 1e-8)
+            ql = min(1.0, np.ceil((1.0 - alpha) * (n_cal + 1)) / n_cal)
+            q = np.quantile(sc, ql, method="higher")
+            ub = q * (u[te] + 1e-8)
+            med_l.append(np.median(ub))
+            ord_ = np.argsort(u[te])
+            a50_l.append(np.mean(ub[ord_[: len(te) // 2]]))
+            a25_l.append(np.mean(ub[ord_[: len(te) // 4]]))
+        return np.array([np.mean(med_l), np.mean(a50_l), np.mean(a25_l)])
 
-    qm_sol = v3_nfe["qm9s_ir2ra_dir"]["solvers"]
-    vb_sol = v3_nfe["vibench_ir2ra_dir"]["solvers"]
-    vb_speedup = v3_nfe["vibench_ir2ra_dir"]["speedup_euler16_over_direct1step"]
+    vb_const = conformal_sharpness_curve(cache["vb_true_mae"], np.ones_like(cache["vb_true_mae"]))[0]
+    ni_const = conformal_sharpness_curve(cache["nist_true_mae"], np.ones_like(cache["nist_true_mae"]))[0]
 
-    qm_r2 = [qm_sol[k]["r2"] for k in ode_keys] + [qm_sol["direct_1step"]["r2"]]
-    vb_r2 = [vb_sol[k]["r2"] for k in ode_keys] + [vb_sol["direct_1step"]["r2"]]
-    vb_ms = [vb_sol[k]["ms_per_spectrum"] for k in ode_keys] + [vb_sol["direct_1step"]["ms_per_spectrum"]]
+    vb_cyc_pct = conformal_sharpness_curve(cache["vb_true_mae"], cache["vb_cyc_x"]) / vb_const * 100.0
+    ni_cyc_pct = conformal_sharpness_curve(cache["nist_true_mae"], cache["nist_cyc_x"]) / ni_const * 100.0
+    vb_ufp_pct = conformal_sharpness_curve(cache["vb_true_mae"], cache["vb_ufp"]) / vb_const * 100.0
+    ni_ufp_pct = conformal_sharpness_curve(cache["nist_true_mae"], cache["nist_ufp"]) / ni_const * 100.0
 
-    ax_g.axvline(4.5, color="#CBD5E1", lw=0.82, ls=":", zorder=1)
-    ax_g.plot(xg[:5], qm_r2[:5], "s-",  color=AMETHYST, lw=1.45, ms=4.5, mfc=AMETHYST, mec=INK, mew=0.48, label="QM9S $R^2$", zorder=4)
-    ax_g.plot(xg[4:], qm_r2[4:], "s--", color=AMETHYST, lw=1.25, ms=5.0, mfc=AMETHYST, mec=INK, mew=0.54, zorder=4)
-    ax_g.plot(xg[:5], vb_r2[:5], "o-",  color=EMERALD,  lw=1.55, ms=4.8, mfc=EMERALD,  mec=INK, mew=0.50, label="ViBench $R^2$", zorder=5)
-    ax_g.plot(xg[4:], vb_r2[4:], "o--", color=EMERALD,  lw=1.30, ms=5.2, mfc=EMERALD,  mec=INK, mew=0.56, zorder=5)
+    xg = np.arange(3)
+    ax_g.axhline(100.0, color=INK, lw=0.85, ls=":", zorder=1)
+    ax_g.text(2.14, 102.2, "Const.", ha="right", va="bottom", fontsize=6.6, fontweight="bold", color=SUB)
 
-    ax_g.text(5.00, qm_r2[-1] + 0.03, f"{qm_r2[-1]:.2f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=AMETHYST)
-    ax_g.text(5.06, vb_r2[-1] - 0.055, f"{vb_r2[-1]:.2f}", ha="center", va="top", fontsize=7.5, fontweight="bold", color=EMERALD_DK,
-              bbox=dict(fc="#FFFFFF", ec="none", alpha=0.88, pad=0.06), zorder=7)
+    ax_g.plot(xg, ni_cyc_pct, "s--", color=BERRY,   lw=1.20, ms=4.3, mfc="#FFFFFF", mec=BERRY,   mew=0.95, label=r"NIST $u_{\mathrm{cyc}}$", zorder=3)
+    ax_g.plot(xg, vb_cyc_pct, "v--", color=TERRA,   lw=1.20, ms=4.5, mfc="#FFFFFF", mec=TERRA,   mew=0.95, label=r"VB $u_{\mathrm{cyc}}$", zorder=3)
+    ax_g.plot(xg, ni_ufp_pct, "s-",  color=STEEL,   lw=1.55, ms=4.8, mfc=STEEL,     mec=INK,     mew=0.50, label=r"NIST $u_{\mathrm{FP}}$", zorder=5)
+    ax_g.plot(xg, vb_ufp_pct, "o-",  color=EMERALD, lw=1.60, ms=5.0, mfc=EMERALD,   mec=INK,     mew=0.50, label=r"VB $u_{\mathrm{FP}}$", zorder=6)
+
+    ax_g.text(2.07, vb_ufp_pct[-1] - 1.0, f"{vb_ufp_pct[-1] - 100.0:+.0f}%", ha="left", va="center",
+              fontsize=7.3, fontweight="bold", color=EMERALD_DK)
+    ax_g.text(2.07, ni_ufp_pct[-1] + 0.5, f"{ni_ufp_pct[-1] - 100.0:+.0f}%", ha="left", va="center",
+              fontsize=7.3, fontweight="bold", color=STEEL)
 
     ax_g.set_xticks(xg)
-    ax_g.set_xticklabels(g_lbls, fontsize=7.5, fontweight="bold")
-    ax_g.set_xlim(-0.42, 5.48)
-    ax_g.set_ylim(0.0, 1.13)
-    ax_g.set_yticks([0.0, 0.5, 1.0])
-    ax_g.set_xlabel("ODE steps vs 1-step", fontsize=8.3, fontweight="bold", labelpad=1.6)
-    ax_g.set_ylabel(r"Translation $R^2$", fontsize=8.4, fontweight="bold", color=EMERALD_DK, labelpad=1.4)
-    ax_g.tick_params(axis="y", colors=EMERALD_DK)
-    ax_g.spines["left"].set_color(EMERALD_DK)
-
-    ax_gr = ax_g.twinx()
-    ax_gr.spines["top"].set_visible(False)
-    ax_gr.spines["left"].set_visible(False)
-    ax_gr.spines["bottom"].set_visible(False)
-    ax_gr.spines["right"].set_color(TERRA)
-    ax_gr.spines["right"].set_linewidth(0.84)
-    ax_gr.tick_params(axis="y", colors=TERRA, width=0.72, length=2.3, labelsize=7.9, pad=1.4)
-
-    ax_gr.plot(xg, vb_ms, "^-", color=TERRA, lw=1.50, ms=4.8, mfc=TERRA, mec=INK, mew=0.48, label="Mean time", zorder=3)
-    ax_gr.text(0.14, vb_ms[0] + 1.6, f"{vb_ms[0]:.1f} ms", ha="left", va="bottom", fontsize=7.2, fontweight="bold", color=TERRA)
-    ax_gr.text(5.28, vb_ms[-1] + 2.6, f"{vb_ms[-1]:.2f} ms\n({vb_speedup:.1f}×)", ha="right", va="bottom",
-               fontsize=7.0, fontweight="bold", color=TERRA,
-               bbox=dict(fc="#FFFFFF", ec="none", alpha=0.85, pad=0.05), zorder=7)
-    ax_gr.set_ylim(0.0, 50.0)
-    ax_gr.set_yticks([0, 20, 40])
-    ax_gr.set_ylabel("Batch mean (ms/spec)", fontsize=8.0, fontweight="bold", color=TERRA, labelpad=1.5)
-
-    h1, l1 = ax_g.get_legend_handles_labels()
-    h2, l2 = ax_gr.get_legend_handles_labels()
-    ax_g.legend(h1 + h2, l1 + l2, loc="upper center", bbox_to_anchor=(0.48, 1.04),
-                ncol=1, frameon=False, fontsize=6.8, handlelength=1.05, labelspacing=0.18, handletextpad=0.25)
+    ax_g.set_xticklabels(["All (med.)", "Top 50%", "Top 25%"], fontsize=7.5, fontweight="bold")
+    ax_g.set_xlim(-0.28, 2.52)
+    ax_g.set_ylim(36.0, 146.0)
+    ax_g.set_yticks([50, 75, 100, 125])
+    ax_g.set_xlabel("Conformal operating stratum", fontsize=8.0, fontweight="bold", labelpad=1.6)
+    ax_g.set_ylabel("95% bound (% const.)", fontsize=8.0, fontweight="bold", labelpad=1.3)
+    ax_g.legend(loc="upper right", bbox_to_anchor=(1.02, 1.03), ncol=2, frameon=False, fontsize=6.2,
+                handlelength=1.10, columnspacing=0.45, labelspacing=0.18, handletextpad=0.22)
 
     # --- PANEL h: Self-Explanatory Zero-Centered Parity Plot (1x Bidir - 2x Uni across 5 Tasks + 4 Real Seeds!) ---
     panel_letter(fig, 72.2, 110.2, "h")

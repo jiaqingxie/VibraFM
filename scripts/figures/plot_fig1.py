@@ -352,7 +352,7 @@ def build_goldstandard_fig1():
     vx0, vy0, vw0, vh0 = 33.2, 29.5, 30.0, 13.2
     rect(vx0, vy0, vw0, vh0, fc=NAVY, ec=NAVY, lw=0.6, r=1.8, z=6)
     text(48.2, 34.0, "VibraFM", 8.5, "white", bold=True, z=8)
-    text(48.2, 38.6, "SF-DiT ×8", 6.7, "#DCEBFA", z=8)
+    text(48.2, 38.6, "SF-Block ×8", 6.5, "#DCEBFA", z=8)
 
     arrow((48.2, 29.2), (48.2, 25.8), INK, lw=0.78, ms=4.8)
     arrow((48.2, 46.6), (48.2, 43.0), INK, lw=0.78, ms=4.8)
@@ -370,7 +370,7 @@ def build_goldstandard_fig1():
 
     # ULTRA-CLEAN single-skip SF-DiT layer zoom-in (ZERO text/arrow collisions, 100% textbook clear!)
     zcx = zx0 + zw0 * 0.5  # 87.05
-    text(zx0 + 2.2, zy0 + 2.8, "SF-DiT layer", 6.3, INK, ha="left", bold=True, z=6)
+    text(zx0 + 2.2, zy0 + 2.8, "SF-Block", 6.3, INK, ha="left", bold=True, z=6)
 
     # Top merge (+) + outgoing arrow
     op_circle(zcx, 21.6, sym="+", r=1.25, z=9)
@@ -466,7 +466,7 @@ def build_goldstandard_fig1():
     # PANEL B (y: 66..126 mm): 1:1 Mac-Diff Panel c Open-White-Paper Mechanistic Zoom-In!
     # 100% code-exact to model_v3.py, ZERO wire crossings, 4 separate Q/K/V/rFFT exits!
     # =========================================================================
-    heading(0.5, 67.5, "b", "Inside the SF-DiT block and Cross-Grid physical wavenumber decoding")
+    heading(0.5, 67.5, "b", "Inside the Spectral-Fourier block and Cross-Grid physical wavenumber decoding")
 
     # --- Bottom Inputs (x: 1..100 mm, y: 117.0..122.2) — ZERO crossings! ---
     # 1. Far-left Physical nu_s -> goes straight up far-left edge into QK-Norm!

@@ -1,27 +1,27 @@
 {
   "Figure1.pdf": {
-    "bytes": 165563,
-    "sha256": "e7e413586987df3517bc5453cb91381ff06c5727a8906d94c47ad634ba90df4f"
+    "bytes": 165532,
+    "sha256": "3759abc9df7fdfa01255beb7da83347e412f36cfea4d8341ce74566cf4953ec3"
   },
   "Figure1.png": {
-    "bytes": 837405,
-    "sha256": "41fc45c4c650024c2522fc16a4c92d779794e3f912bc9edb7014f45ea9cd2cb4"
+    "bytes": 840633,
+    "sha256": "8ed448588b2561dc8cb0344daf14589fcb717d3b6441052e365f72cfda2225dd"
   },
   "Figure2.pdf": {
-    "bytes": 434873,
-    "sha256": "2e4f36c055ef639236b70899af9178c38dffdbc7039de8ca7d9b5d51f97b5762"
+    "bytes": 432477,
+    "sha256": "0b15768a97d2bc088fcaf6f5b29649189e09e82cc73a5f1034cbda7318973989"
   },
   "Figure2.png": {
-    "bytes": 605162,
-    "sha256": "ad2a0bec1c6dd6d5a78bfd5758397594b2ac68783af9b9f79d1a0691f688bca7"
+    "bytes": 588418,
+    "sha256": "f4907d4e10d6d7181fa9d9cd13ec7820d320eb0b7db561c92c29b3be9dedbbbf"
   },
   "Figure3.pdf": {
-    "bytes": 378937,
-    "sha256": "c19f6b16427ddb90805946edf4fc7f8556e28dd83748ee1c0f54026eba403e0b"
+    "bytes": 378950,
+    "sha256": "7fced473b5138017686497ec75281489d61e62af074b4a494a225de4b3dbfc27"
   },
   "Figure3.png": {
-    "bytes": 947390,
-    "sha256": "ab93ed5f9bb41293a56845f10702ce810857b78ff4a55d7b7aa1b61dbbc56e2a"
+    "bytes": 948698,
+    "sha256": "453c245bb5e17000ed3d23d09d4458d594c04c264292bb426eba0b05f16d0865"
   },
   "Figure4.pdf": {
     "bytes": 330618,
@@ -40,12 +40,12 @@
     "sha256": "cd0695f4c7392e8b64397acb0fce1bbcdb2dbf5685eac01a8466eacb73acfe45"
   },
   "Figure6.pdf": {
-    "bytes": 221769,
-    "sha256": "e2b2a1552db0de2e97ef34614ecd275ddecdf5c2a5d98737fced287b26648472"
+    "bytes": 220944,
+    "sha256": "53dcf96e6448e06888465d039da6e6ae17aca5cd8fbf31fcf2f3bc7cea8ccffa"
   },
   "Figure6.png": {
-    "bytes": 876082,
-    "sha256": "ac0908ff229e665092d5860fbe4b91d057353d73c5571a6cf1c6f5c45a43aa39"
+    "bytes": 862950,
+    "sha256": "d6146df516a9d25c6e0a151c1d2a74cfd661b3557d5b82b8820f9dcbf392a3af"
   },
   "FigureS1.pdf": {
     "bytes": 372342,

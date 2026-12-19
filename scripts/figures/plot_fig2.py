@@ -246,8 +246,8 @@ def build_figure2():
     v2 = json.loads((V2_CAMP / "analysis/MASTER_RESULTS.json").read_text())
     abl_ir = json.loads((V3_CAMP / "analysis/ABLATION_V3_IR.json").read_text())
     abl_ra = json.loads((V3_CAMP / "analysis/ABLATION_V3_RAMAN.json").read_text())
-    sc = json.loads((V3_CAMP / "analysis/SCALING_AND_FEWSHOT_V3.json").read_text())
-    v3_nfe = json.loads((V3_CAMP / "analysis/V3_NFE_PARETO_AUDIT.json").read_text())["benchmarks"]
+    pr_rruff = json.loads((V3_CAMP / "analysis/PROBE_A1_RRUFF_V3_4SEED.json").read_text())["rruff_processed"]
+    eff_h200 = json.loads((V3_CAMP / "analysis/MECHANISM_AND_EFFICIENCY_V3.json").read_text())["efficiency"]["models"]
     pub_fu_ir = json.loads((V3_CAMP / "analysis/PUBLIC_FNO_UNET_IR.json").read_text())
     pub_fu_ra = json.loads((V3_CAMP / "analysis/PUBLIC_FNO_UNET_RA.json").read_text())
     pub_pc_ir = json.loads((V3_CAMP / "analysis/PUBLIC_PATCH_CONV_IR.json").read_text())
@@ -656,81 +656,89 @@ def build_figure2():
                          fontsize=6.1, fontweight="bold")
     ax_h.set_ylabel(r"Zero-shot NIST $R^2$", fontsize=6.5, fontweight="bold", labelpad=1.2)
 
-    # --- PANEL i: Full-Height Data-Efficiency Scaling Curves (ENLARGED FONTS!) ---
+    # --- PANEL i: Controlled 2-Seed Asymmetric Cross-Grid RRUFF Ablations (Table S1 Part D) ---
     panel_letter(fig, 106.8, 99.8, "i")
     ax_i = add_ax_mm(fig, 117.0, 105.5, 25.8, 31.0)
     style_ax(ax_i, grid_x=False, grid_y=False, tick_sz=6.2)
 
-    sl = sc["scaling_law"]
-    fkeys = ["0.1", "0.25", "0.5"]
-    x_sc = np.arange(4)
-    y_vt_vb = np.array([sl[f]["vt3_sfdit"]["test"]["r2"] for f in fkeys] + [float(np.mean(vfm_ir_s))])
-    y_ab_vb = np.array([sl[f]["vt2"]["test"]["r2"] for f in fkeys] + [v2["computed"]["vibench_full"]["ir"]["vt2_phys"]["r2"]["mean"]])
-    y_fn_vb = np.array([sl[f]["fno1d"]["test"]["r2"] for f in fkeys] + [v2["computed"]["vibench_full"]["ir"]["fno1d"]["r2"]["mean"]])
+    rruff_abl = abl_ra["rruff"]
+    full_spec_ra = float(np.mean([s["test"]["r2"] for s in pr_rruff["specimen"]["raman"]["vibratrans_v3"][:2]]))
+    full_uns_ra  = float(np.mean([s["test"]["r2"] for s in pr_rruff["species"]["raman"]["vibratrans_v3"][:2]]))
+    i_keys = [("Full", full_spec_ra, full_uns_ra),
+              ("−1D rFFT",
+               float(np.mean([s["r2"] for s in rruff_abl["no_rfft_branch"]["specimen"]["raman"]["seeds"]])),
+               float(np.mean([s["r2"] for s in rruff_abl["no_rfft_branch"]["species"]["raman"]["seeds"]]))),
+              ("−PhysWN",
+               float(np.mean([s["r2"] for s in rruff_abl["no_phys_wn"]["specimen"]["raman"]["seeds"]])),
+               float(np.mean([s["r2"] for s in rruff_abl["no_phys_wn"]["species"]["raman"]["seeds"]]))),
+              ("−Overlap",
+               float(np.mean([s["r2"] for s in rruff_abl["no_overlap_prior"]["specimen"]["raman"]["seeds"]])),
+               float(np.mean([s["r2"] for s in rruff_abl["no_overlap_prior"]["species"]["raman"]["seeds"]])))]
+    xi = np.arange(len(i_keys))
+    bw_i = 0.34
+    spec_vals = [x[1] for x in i_keys]
+    uns_vals  = [x[2] for x in i_keys]
 
-    ax_i.fill_between(x_sc, y_fn_vb, y_vt_vb, color=BLUE_P, alpha=0.55, zorder=1)
-    ax_i.axhline(y_fn_vb[-1], color=INK, lw=0.65, ls="--", zorder=2)
-    ax_i.plot(x_sc, y_vt_vb, "o-", color=BLUE_H, mfc=BLUE_H, mec=INK, mew=0.45, lw=1.40, ms=4.4, zorder=5, label="VibraFM")
-    ax_i.plot(x_sc, y_ab_vb, "s-", color=BLUE_M, mfc="#FFFFFF", mec=BLUE_H, mew=0.85, lw=1.15, ms=3.8, zorder=4, label="Attn (V2)")
-    ax_i.plot(x_sc, y_fn_vb, "^-", color=TEAL, mfc="#FFFFFF", mec=TEAL, mew=0.85, lw=1.15, ms=3.9, zorder=3, label="FNO (clean)")
+    ax_i.axhline(full_spec_ra, color=BLUE_H, lw=0.60, ls="--", alpha=0.65, zorder=1)
+    ax_i.axhline(full_uns_ra,  color=TEAL,   lw=0.60, ls=":",  alpha=0.75, zorder=1)
+    ax_i.bar(xi - bw_i * 0.52, spec_vals, width=bw_i, color=BLUE_H, edgecolor=INK, lw=0.55, zorder=3, label="Spec.")
+    ax_i.bar(xi + bw_i * 0.52, uns_vals,  width=bw_i, color=TEAL,   edgecolor=INK, lw=0.55, zorder=3, label="Unseen")
 
-    ax_i.set_xlim(-0.32, 3.32)
-    ax_i.set_ylim(0.73, 0.854)
-    ax_i.set_yticks([0.74, 0.78, 0.82, 0.86])
-    ax_i.set_xticks(x_sc)
-    ax_i.set_xticklabels(["10%", "25%", "50%", "100%"], fontsize=5.8, fontweight="bold")
-    ax_i.set_xlabel("Train fraction", fontsize=6.5, fontweight="bold", labelpad=1.6)
-    ax_i.set_ylabel(r"ViBench IR $\rightarrow$ Ra $R^2$", fontsize=6.5, fontweight="bold", labelpad=1.2)
-    ax_i.legend(loc="lower right", frameon=False, fontsize=5.6, handlelength=1.0,
-                borderpad=0.05, labelspacing=0.18, handletextpad=0.25)
+    # Key drop annotations matching Table S1 Part D (zero bar overlap!)
+    ax_i.text(2 + bw_i * 0.55, uns_vals[2] + 0.006, f"{uns_vals[2]-full_uns_ra:.3f}",
+              ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=TEAL,
+              bbox=dict(fc="#FFFFFF", ec="none", alpha=0.82, pad=0.05), zorder=6)
+    ax_i.text(3 - bw_i * 0.52, spec_vals[3] + 0.005, f"{spec_vals[3]-full_spec_ra:.3f}",
+              ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=BLUE_H, zorder=6)
 
-    # --- PANEL j: Dual-Dataset 1-Step vs Multi-Step Flow-ODE Pareto (ENLARGED FONTS!) ---
+    ax_i.set_xlim(-0.58, len(i_keys) - 0.42)
+    ax_i.set_ylim(0.44, 0.618)
+    ax_i.set_yticks([0.45, 0.50, 0.55, 0.60])
+    ax_i.set_xticks(xi)
+    ax_i.set_xticklabels([x[0] for x in i_keys], rotation=36, ha="right", rotation_mode="anchor",
+                         fontsize=5.9, fontweight="bold")
+    ax_i.set_ylabel(r"RRUFF Ra $\rightarrow$ IR $R^2$", fontsize=6.3, fontweight="bold", labelpad=1.2)
+    ax_i.legend(loc="upper right", bbox_to_anchor=(1.02, 1.03), ncol=2, frameon=False, fontsize=5.3,
+                handlelength=0.85, columnspacing=0.45, handletextpad=0.22)
+
+    # --- PANEL j: Controlled H200 Accuracy vs Batched Runtime Footprint (Table S1 Part C) ---
     panel_letter(fig, 145.6, 99.8, "j")
     ax_j = add_ax_mm(fig, 155.4, 105.5, 25.6, 31.0)
     style_ax(ax_j, grid_x=False, grid_y=False, tick_sz=6.2)
 
-    ode_keys = ["euler_16", "euler_8", "euler_4", "euler_2", "euler_1"]
-    for ds_k, col_d, mk_d, lbl_d in [
-        ("qm9s_ir2ra_dir",    ROSE_H, "s", "QM9S"),
-        ("vibench_ir2ra_dir", BLUE_H, "o", "ViBench"),
-    ]:
-        d_sub = v3_nfe[ds_k]["solvers"]
-        xs_ode = [d_sub[k]["spectra_per_sec"] for k in ode_keys]
-        ys_ode = [d_sub[k]["r2"] for k in ode_keys]
-        x_1s = d_sub["direct_1step"]["spectra_per_sec"]
-        y_1s = d_sub["direct_1step"]["r2"]
+    vb_ra_vfm = float(np.mean(vfm_ra_s))
+    vb_ra_fno = float(np.mean(fno_ra_s))
+    vb_ra_un  = float(np.mean(un_ra_s))
+    vb_ra_nor = float(abl_ra["vibench"]["no_rfft_branch"]["test"]["r2"])
 
-        ax_j.plot(xs_ode, ys_ode, f"{mk_d}-", color=col_d, mfc="#FFFFFF", mec=col_d,
-                  mew=0.90, lw=1.20, ms=3.7, zorder=3)
-        ax_j.plot([x_1s, x_1s], [ys_ode[-1], y_1s], color=col_d, lw=0.72, ls=":", alpha=0.80, zorder=2)
-        ax_j.scatter([x_1s], [y_1s], s=30.0, marker=mk_d, fc=col_d, ec=INK, lw=0.65, zorder=6, label=lbl_d)
+    j_pts = [
+        ("1D U-Net", eff_h200["Spectral 1D U-Net"]["ms_per_spectrum_bs256"], vb_ra_un,  AMBER,  "^", False, (0.088, vb_ra_un  - 0.001, "left")),
+        ("FNO-1D",   eff_h200["Spectral FNO-1D"]["ms_per_spectrum_bs256"],   vb_ra_fno, TEAL,   "s", False, (0.138, vb_ra_fno + 0.002, "left")),
+        ("−1D rFFT", eff_h200["VibraTrans-v2 (RoPE-DiT)"]["ms_per_spectrum_bs256"], vb_ra_nor, "#3B6C9E", "o", False, (1.85, vb_ra_nor - 0.0035, "right")),
+        ("VibraFM",  eff_h200["VibraTrans-v3 (SF-DiT)"]["ms_per_spectrum_bs256"],   vb_ra_vfm, BLUE_H, "o", True,  (1.85, vb_ra_vfm + 0.0025, "right")),
+    ]
+    # Vertical link emphasizing <1.1% runtime overhead from adding 1D rFFT
+    ax_j.plot([j_pts[2][1], j_pts[3][1]], [j_pts[2][2], j_pts[3][2]], color=BLUE_H, lw=0.95, ls=":", zorder=2)
+    for lbl_p, x_ms, y_r2, col_p, mk_p, filled_p, (tx, ty, ha_p) in j_pts:
+        ax_j.scatter([x_ms], [y_r2], s=36.0 if filled_p else 26.0, marker=mk_p,
+                     fc=col_p if filled_p else "#FFFFFF", ec=INK if filled_p else col_p,
+                     lw=0.75 if filled_p else 1.05, zorder=5 if filled_p else 4)
+        ax_j.text(tx, ty, lbl_p, ha=ha_p, va="center", fontsize=5.5,
+                  fontweight="bold", color=col_p if not filled_p else BLUE_H)
 
-        if ds_k == "qm9s_ir2ra_dir":
-            ax_j.text(xs_ode[0], ys_ode[0] - 0.048, "16", ha="center", va="top",
-                      fontsize=5.5, fontweight="bold", color=col_d)
-            ax_j.text(xs_ode[-1] * 1.18, ys_ode[-1] + 0.020, "1", ha="left", va="center",
-                      fontsize=5.5, fontweight="bold", color=col_d)
-        else:
-            ax_j.text(xs_ode[0], ys_ode[0] + 0.048, "16", ha="center", va="bottom",
-                      fontsize=5.5, fontweight="bold", color=col_d)
-            ax_j.text(xs_ode[-1] * 1.18, ys_ode[-1] - 0.015, "1", ha="left", va="center",
-                      fontsize=5.5, fontweight="bold", color=col_d)
+    ax_j.text(2.20, 0.7375, "+1.1% time\n(2.1 GB)", ha="center", va="top",
+              fontsize=5.0, fontweight="bold", color=SUB)
 
     ax_j.set_xscale("log")
-    ax_j.set_xlim(14.0, 720.0)
-    ax_j.set_ylim(-0.02, 1.05)
-    ax_j.set_xticks([25, 100, 400])
-    ax_j.set_xticklabels(["25", "100", "400"], fontsize=6.0, fontweight="bold")
+    ax_j.set_xlim(0.045, 5.2)
+    ax_j.set_ylim(0.720, 0.768)
+    ax_j.set_xticks([0.1, 0.5, 2.5])
+    ax_j.set_xticklabels(["0.1", "0.5", "2.5"], fontsize=6.0, fontweight="bold")
     ax_j.xaxis.set_minor_locator(plt.NullLocator())
-    ax_j.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax_j.set_yticklabels(["0", "0.25", "0.50", "0.75", "1.0"], fontsize=6.0, fontweight="bold")
-    ax_j.set_xlabel(r"Batch rate (spec $\mathrm{s}^{-1}$)", fontsize=6.2, fontweight="bold", labelpad=1.6)
-    ax_j.set_ylabel(r"IR $\rightarrow$ Ra $R^2$", fontsize=6.5, fontweight="bold", labelpad=1.2)
-    h_ode = plt.Line2D([], [], color=SUB, marker="o", mfc="#FFFFFF", mec=SUB, mew=0.85, lw=1.0, ms=3.5, label="ODE")
-    hs, ls = ax_j.get_legend_handles_labels()
-    ax_j.legend(handles=hs + [h_ode], labels=ls + ["ODE"],
-                loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=3, frameon=False,
-                fontsize=5.4, columnspacing=0.45, handlelength=0.85, handletextpad=0.25)
+    ax_j.set_yticks([0.72, 0.74, 0.76])
+    ax_j.set_yticklabels(["0.72", "0.74", "0.76"], fontsize=6.0, fontweight="bold")
+    ax_j.set_xlabel("H200 batch (ms/spec)", fontsize=6.1, fontweight="bold", labelpad=1.6)
+    ax_j.set_ylabel(r"ViBench Ra $\rightarrow$ IR $R^2$", fontsize=6.3, fontweight="bold", labelpad=1.2)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf", "svg"):
