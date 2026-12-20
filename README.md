@@ -1,6 +1,6 @@
 # VibraFM
 
-**A Physics-Guided Spectral-Fourier Model for Sim-to-Real Vibrational Spectroscopy and Reliable Cross-Modal Inference**
+**Physics-Guided Cross-Modal Inference and Uncertainty Calibration for Vibrational Spectroscopy**
 
 [![CI](https://github.com/jiaqingxie/VibraFM/actions/workflows/ci.yml/badge.svg)](https://github.com/jiaqingxie/VibraFM/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -94,7 +94,7 @@ The class alias `VibraTransV3 = VibraFM` is preserved in `vibrafm.model` for dir
 
 ```bibtex
 @article{xie2026vibrafm,
-  title={VibraFM: A Physics-Guided Spectral-Fourier Model for Sim-to-Real Vibrational Spectroscopy and Reliable Cross-Modal Inference},
+  title={VibraFM: Physics-Guided Cross-Modal Inference and Uncertainty Calibration for Vibrational Spectroscopy},
   author={Xie, Jiaqing and Yang, Zhuo and Gao, Ben and Shen, Shuaike and Fu, Tianfan and Li, Yuqiang},
   year={2026},
   url={https://github.com/jiaqingxie/VibraFM}
