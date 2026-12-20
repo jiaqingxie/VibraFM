@@ -17,10 +17,10 @@ ZERO text-box diagrams, ZERO cartoon schematics, ZERO background shading boxes, 
        contrasting Raw & OOD miscalibration against dead-on y=x Conformal VibraFM (9/9 valid @ 95%).
 
   ROW 3 (`g, h, i` — 3 High-Density Quantitative Deployment Panels, ZERO Text Boxes!):
-    g: Multi-task log-latency vs Translation R^2 Pareto frontier across ALL 3 real tasks (QM9S IR->Ra, ViBench IR->Ra,
-       ViBench Ra->IR): Euler ODE 1..16 vs 1-step VibraFM stars in top-left Pareto optimum (14.7x faster, +0.35..0.65 R^2).
-    h: 5-axis *Nature* polar radar chart proving unified 1x Bidir-VibraFM (22.4M, -50% params) matches or outperforms
-       two separate unidirectional models (44.8M) across IR->Ra, Ra->IR, NIST-481, OpenSpecy FTIR, and OpenSpecy Raman.
+    g: Selective-referral Mondrian split-conformal calibration (200 leak-free 50/50 splits, calibration-only u_FP quartiles):
+       Left: top-quartile empirical coverage (Marginal 91.3%/86.4% -> Mondrian 96.2%/96.8% vs 95% target).
+       Right: Mondrian top-quartile MAE upper bound (% of global constant bound: -45% ViBench, -12% NIST-481).
+    h: Zero-centered 4-seed parity audit (1x unified Bidir-VibraFM minus 2x unidirectional models, -50% params) across 5 benchmarks.
     i: 8x deployment compression curve (8x Ensemble 179M -> 2x Uni 45M -> 1x Bidir 22M): hardware footprint (Params & VRAM)
        plummets by -88% (filled terracotta drop) while bidirectional R^2 retains 97% and native u_FP rho rebounds to 93%!
 """
@@ -469,64 +469,72 @@ def build_figure6():
     #   Tightened seamlessly below Row 2, ENLARGED bold typography, ZERO shading, ZERO text boxes!
     # =========================================================================
 
-    # --- PANEL g: 95% Split-Conformal Bound Sharpness (% of Global Constant Bound, 200 MC Splits) ---
+    # --- PANEL g: Selective Conformal Coverage Recovery & Sharpness (Marginal vs Mondrian u_FP) ---
     panel_letter(fig, 1.8, 110.2, "g")
-    ax_g = add_ax_mm(fig, 13.0, 114.2, 49.4, 37.6)
-    style_ax(ax_g, tick_sz=7.9)
+    mond_aud = json.loads((V3_CAMP / "analysis/MONDRIAN_CONFORMAL_AUDIT_V3.json").read_text())
+    vb_m = mond_aud["vibench"]["u_fp"]
+    ni_m = mond_aud["nist_481"]["u_fp"]
 
     v3_ir_r2 = v3["computed"]["vibench_full"]["ir"]["summary"]["r2"]["mean"]
     v3_ra_r2 = v3["computed"]["vibench_full"]["raman"]["summary"]["r2"]["mean"]
     bi_4 = v3["bidir_sfdit_4seed"]
 
-    def conformal_sharpness_curve(err, u, alpha=0.05, n_splits=200, seed=42):
-        rng = np.random.default_rng(seed)
-        n = len(err)
-        n_cal = n // 2
-        med_l, a50_l, a25_l = [], [], []
-        for _ in range(n_splits):
-            perm = rng.permutation(n)
-            cal, te = perm[:n_cal], perm[n_cal:]
-            sc = err[cal] / (u[cal] + 1e-8)
-            ql = min(1.0, np.ceil((1.0 - alpha) * (n_cal + 1)) / n_cal)
-            q = np.quantile(sc, ql, method="higher")
-            ub = q * (u[te] + 1e-8)
-            med_l.append(np.median(ub))
-            ord_ = np.argsort(u[te])
-            a50_l.append(np.mean(ub[ord_[: len(te) // 2]]))
-            a25_l.append(np.mean(ub[ord_[: len(te) // 4]]))
-        return np.array([np.mean(med_l), np.mean(a50_l), np.mean(a25_l)])
+    # Sub-panel g1 (left): Accepted top-quartile empirical coverage (Marginal vs Mondrian)
+    ax_g1 = add_ax_mm(fig, 13.0, 114.2, 22.0, 37.6)
+    style_ax(ax_g1, tick_sz=7.4)
+    xg1 = np.arange(2)
+    bwg = 0.35
+    marg_covs = [vb_m["marg_cov_q25"] * 100.0, ni_m["marg_cov_q25"] * 100.0]
+    mond_covs = [vb_m["mond_cov_q25"] * 100.0, ni_m["mond_cov_q25"] * 100.0]
+    cols_pale = [EMERALD_PL, STEEL_PL]
+    cols_bold = [EMERALD, STEEL]
 
-    vb_const = conformal_sharpness_curve(cache["vb_true_mae"], np.ones_like(cache["vb_true_mae"]))[0]
-    ni_const = conformal_sharpness_curve(cache["nist_true_mae"], np.ones_like(cache["nist_true_mae"]))[0]
+    ax_g1.axhline(95.0, color=TERRA, lw=0.95, ls="--", zorder=2)
+    for i in range(2):
+        ax_g1.bar(xg1[i] - bwg * 0.56, marg_covs[i], width=bwg, color=cols_pale[i],
+                  edgecolor=INK, lw=0.65, zorder=3, label="Marg." if i == 0 else None)
+        ax_g1.bar(xg1[i] + bwg * 0.56, mond_covs[i], width=bwg, color=cols_bold[i],
+                  edgecolor=INK, lw=0.68, zorder=4, label="Mond." if i == 0 else None)
+        ax_g1.text(xg1[i] - bwg * 0.68, marg_covs[i] + 0.9, f"{marg_covs[i]:.1f}", ha="center", va="bottom",
+                   fontsize=5.8, fontweight="bold", color=SUB)
+        ax_g1.text(xg1[i] + bwg * 0.60, mond_covs[i] + 0.9, f"{mond_covs[i]:.1f}", ha="center", va="bottom",
+                   fontsize=6.1, fontweight="bold", color=cols_bold[i])
 
-    vb_cyc_pct = conformal_sharpness_curve(cache["vb_true_mae"], cache["vb_cyc_x"]) / vb_const * 100.0
-    ni_cyc_pct = conformal_sharpness_curve(cache["nist_true_mae"], cache["nist_cyc_x"]) / ni_const * 100.0
-    vb_ufp_pct = conformal_sharpness_curve(cache["vb_true_mae"], cache["vb_ufp"]) / vb_const * 100.0
-    ni_ufp_pct = conformal_sharpness_curve(cache["nist_true_mae"], cache["nist_ufp"]) / ni_const * 100.0
+    ax_g1.set_xticks(xg1)
+    ax_g1.set_xticklabels(["VB", "NIST"], fontsize=7.5, fontweight="bold")
+    ax_g1.set_xlim(-0.62, 1.62)
+    ax_g1.set_ylim(78.0, 105.0)
+    ax_g1.set_yticks([80, 90, 95, 100])
+    ax_g1.set_xlabel("Top-25% stratum", fontsize=7.4, fontweight="bold", labelpad=1.6)
+    ax_g1.set_ylabel("Quartile cov. (%)", fontsize=7.6, fontweight="bold", labelpad=1.1)
+    h_leg_g = [
+        Patch(facecolor="#E2E8F0", edgecolor=INK, lw=0.60, label="Marg."),
+        Patch(facecolor=EMERALD,   edgecolor=INK, lw=0.62, label="Mond."),
+    ]
+    ax_g1.legend(handles=h_leg_g, loc="upper center", bbox_to_anchor=(0.50, 1.07), ncol=2,
+                 frameon=False, fontsize=6.0, handlelength=0.85, columnspacing=0.45, handletextpad=0.22)
 
-    xg = np.arange(3)
-    ax_g.axhline(100.0, color=INK, lw=0.85, ls=":", zorder=1)
-    ax_g.text(2.14, 102.2, "Const.", ha="right", va="bottom", fontsize=6.6, fontweight="bold", color=SUB)
+    # Sub-panel g2 (right): Top-25% bound width (% of global constant bound) at >=95% Mondrian cov
+    ax_g2 = add_ax_mm(fig, 45.2, 114.2, 18.8, 37.6)
+    style_ax(ax_g2, tick_sz=7.4)
+    mond_pcts = [vb_m["mond_q25_pct_const"], ni_m["mond_q25_pct_const"]]
+    marg_pcts = [vb_m["marg_q25_pct_const"], ni_m["marg_q25_pct_const"]]
 
-    ax_g.plot(xg, ni_cyc_pct, "s--", color=BERRY,   lw=1.20, ms=4.3, mfc="#FFFFFF", mec=BERRY,   mew=0.95, label=r"NIST $u_{\mathrm{cyc}}$", zorder=3)
-    ax_g.plot(xg, vb_cyc_pct, "v--", color=TERRA,   lw=1.20, ms=4.5, mfc="#FFFFFF", mec=TERRA,   mew=0.95, label=r"VB $u_{\mathrm{cyc}}$", zorder=3)
-    ax_g.plot(xg, ni_ufp_pct, "s-",  color=STEEL,   lw=1.55, ms=4.8, mfc=STEEL,     mec=INK,     mew=0.50, label=r"NIST $u_{\mathrm{FP}}$", zorder=5)
-    ax_g.plot(xg, vb_ufp_pct, "o-",  color=EMERALD, lw=1.60, ms=5.0, mfc=EMERALD,   mec=INK,     mew=0.50, label=r"VB $u_{\mathrm{FP}}$", zorder=6)
+    ax_g2.axhline(100.0, color=INK, lw=0.85, ls=":", zorder=2)
+    ax_g2.text(1.48, 102.0, "Const.", ha="right", va="bottom", fontsize=6.0, fontweight="bold", color=SUB)
+    for i in range(2):
+        ax_g2.bar(xg1[i], mond_pcts[i], width=0.52, color=cols_bold[i], edgecolor=INK, lw=0.68, zorder=3)
+        ax_g2.scatter([xg1[i]], [marg_pcts[i]], s=24.0, marker="D", fc="#FFFFFF", ec=INK, lw=0.75, zorder=5)
+        ax_g2.text(xg1[i], mond_pcts[i] + 2.2, f"{mond_pcts[i] - 100.0:+.0f}%", ha="center", va="bottom",
+                   fontsize=6.5, fontweight="bold", color=cols_bold[i])
 
-    ax_g.text(2.07, vb_ufp_pct[-1] - 1.0, f"{vb_ufp_pct[-1] - 100.0:+.0f}%", ha="left", va="center",
-              fontsize=7.3, fontweight="bold", color=EMERALD_DK)
-    ax_g.text(2.07, ni_ufp_pct[-1] + 0.5, f"{ni_ufp_pct[-1] - 100.0:+.0f}%", ha="left", va="center",
-              fontsize=7.3, fontweight="bold", color=STEEL)
-
-    ax_g.set_xticks(xg)
-    ax_g.set_xticklabels(["All (med.)", "Top 50%", "Top 25%"], fontsize=7.5, fontweight="bold")
-    ax_g.set_xlim(-0.28, 2.52)
-    ax_g.set_ylim(36.0, 146.0)
-    ax_g.set_yticks([50, 75, 100, 125])
-    ax_g.set_xlabel("Conformal operating stratum", fontsize=8.0, fontweight="bold", labelpad=1.6)
-    ax_g.set_ylabel("95% bound (% const.)", fontsize=8.0, fontweight="bold", labelpad=1.3)
-    ax_g.legend(loc="upper right", bbox_to_anchor=(1.02, 1.03), ncol=2, frameon=False, fontsize=6.2,
-                handlelength=1.10, columnspacing=0.45, labelspacing=0.18, handletextpad=0.22)
+    ax_g2.set_xticks(xg1)
+    ax_g2.set_xticklabels(["VB", "NIST"], fontsize=7.5, fontweight="bold")
+    ax_g2.set_xlim(-0.56, 1.56)
+    ax_g2.set_ylim(0.0, 116.0)
+    ax_g2.set_yticks([0, 50, 100])
+    ax_g2.set_xlabel("Mondrian vs const.", fontsize=7.2, fontweight="bold", labelpad=1.6)
+    ax_g2.set_ylabel("Bound (% const.)", fontsize=7.5, fontweight="bold", labelpad=1.0)
 
     # --- PANEL h: Self-Explanatory Zero-Centered Parity Plot (1x Bidir - 2x Uni across 5 Tasks + 4 Real Seeds!) ---
     panel_letter(fig, 72.2, 110.2, "h")
