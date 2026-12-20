@@ -745,7 +745,7 @@ def build_figure5(iso_case_idx: int = 4, nist_case_idx: int = 5,
     ax_g.set_xlim(0.0, 6.25)
     ax_g.set_ylim(-0.08, top_g + 0.72)
     ax_g.set_xticks([0, 2, 4, 6])
-    ax_g.set_xlabel(r"Cycle error $u_{\mathrm{FP}}$ ($\times 10^{-2}$)", fontsize=7.2, fontweight="bold", labelpad=1.6)
+    ax_g.set_xlabel(r"Fixed-point score $u_{\mathrm{FP}}$ ($\times 10^{-2}$)", fontsize=7.0, fontweight="bold", labelpad=1.6)
 
     # --- PANEL h: Nature Boxplot Across All 11 Real Cohorts (Fixed dual vs Adaptive dual) ---
     panel_letter(fig, 129.8, 115.5, "h")
