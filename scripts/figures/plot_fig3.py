@@ -38,7 +38,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-ROOT = Path(".")
+ROOT = Path("/inspire/qb-ilm2/project/cq-scientific-cooperation-zone/26058-1/ai4sci/cq-idea-vibratrans-ncs-submission")
 V3_CAMP = ROOT / "campaigns/vibratrans_v3_nmi_20261213"
 V2_CAMP = ROOT / "campaigns/vibratrans_v2_experimental_20261210"
 OUT_DIR = V3_CAMP / "figures"
@@ -397,8 +397,9 @@ def build_figure3():
     ax_f = add_ax_mm(fig, 157.4, 54.0, 23.8, 28.6)
     style_ax(ax_f, tick_sz=6.2)
 
-    pa_s = deep["pair_att_s"]
-    pa_u = deep["pair_att_u"]
+    p4 = np.load(V3_CAMP / "analysis/fig3f_4seed_pair_att.npz")
+    pa_s = p4["pair_att_s_4seed"]
+    pa_u = p4["pair_att_u_4seed"]
     rat_p = float(pa_u.mean() / pa_s.mean())
 
     ax_f.boxplot(
@@ -424,7 +425,7 @@ def build_figure3():
     ymax_f = float(max(pa_u.max(), 0.165))
     yb = ymax_f * 1.07
     ax_f.plot([0, 0, 1, 1], [yb - 0.008, yb, yb, yb - 0.008], color=INK, lw=0.65, clip_on=False)
-    ax_f.text(0.5, yb + 0.004, f"{rat_p:.1f}× ****",
+    ax_f.text(0.5, yb + 0.004, f"{rat_p:.2f}× ****",
               ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=PLUM_H, clip_on=False)
 
     ax_f.set_xlim(-0.52, 1.52)

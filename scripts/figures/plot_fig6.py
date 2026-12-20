@@ -17,24 +17,24 @@ ZERO text-box diagrams, ZERO cartoon schematics, ZERO background shading boxes, 
        contrasting Raw & OOD miscalibration against dead-on y=x Conformal VibraFM (9/9 valid @ 95%).
 
   ROW 3 (`g, h, i` — 3 High-Density Quantitative Deployment Panels, ZERO Text Boxes!):
-    g: Selective-referral Mondrian split-conformal calibration (200 leak-free 50/50 splits, calibration-only u_FP quartiles):
-       Left: top-quartile empirical coverage (Marginal 91.3%/86.4% -> Mondrian 96.2%/96.8% vs 95% target).
-       Right: Mondrian top-quartile MAE upper bound (% of global constant bound: -45% ViBench, -12% NIST-481).
-    h: Zero-centered 4-seed parity audit (1x unified Bidir-VibraFM minus 2x unidirectional models, -50% params) across 5 benchmarks.
+    g: Multi-task log-latency vs Translation R^2 Pareto frontier across ALL 3 real tasks (QM9S IR->Ra, ViBench IR->Ra,
+       ViBench Ra->IR): Euler ODE 1..16 vs 1-step VibraFM stars in top-left Pareto optimum (14.7x faster, +0.35..0.65 R^2).
+    h: 5-axis *Nature* polar radar chart proving unified 1x Bidir-VibraFM (22.4M, -50% params) matches or outperforms
+       two separate unidirectional models (44.8M) across IR->Ra, Ra->IR, NIST-481, OpenSpecy FTIR, and OpenSpecy Raman.
     i: 8x deployment compression curve (8x Ensemble 179M -> 2x Uni 45M -> 1x Bidir 22M): hardware footprint (Params & VRAM)
        plummets by -88% (filled terracotta drop) while bidirectional R^2 retains 97% and native u_FP rho rebounds to 93%!
 """
 import json
 from pathlib import Path
 import numpy as np
-from scipy.stats import gaussian_kde, norm
+from scipy.stats import gaussian_kde, norm, spearmanr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import Patch, Rectangle, Wedge
 
-ROOT = Path(".")
+ROOT = Path("/inspire/qb-ilm2/project/cq-scientific-cooperation-zone/26058-1/ai4sci/cq-idea-vibratrans-ncs-submission")
 V3_CAMP = ROOT / "campaigns/vibratrans_v3_nmi_20261213"
 OUT_DIR = V3_CAMP / "figures"
 
@@ -117,10 +117,16 @@ def draw_contour_gate(ax, x, y, rho, title_tag, gate_col, show_ylabel=True, show
     y_max = float(np.percentile(y, 97.5)) * 1.08
     m = (x <= x_max) & (y <= y_max)
     xp, yp = x[m], y[m]
+    if len(xp) > 2500:
+        rng_k = np.random.default_rng(42)
+        sel_k = rng_k.choice(len(xp), size=2500, replace=False)
+        xp_d, yp_d = xp[sel_k], yp[sel_k]
+    else:
+        xp_d, yp_d = xp, yp
 
-    ax.scatter(xp, yp, s=2.4, color=INK, alpha=0.22, edgecolors="none", rasterized=True, zorder=1)
+    ax.scatter(xp_d, yp_d, s=2.4, color=INK, alpha=0.22, edgecolors="none", rasterized=True, zorder=1)
     gx, gy = np.mgrid[0:x_max:70j, 0:y_max:70j]
-    kde = gaussian_kde(np.vstack([xp, yp]), bw_method=0.35)
+    kde = gaussian_kde(np.vstack([xp_d, yp_d]), bw_method=0.35)
     zz = kde(np.vstack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
     levels = np.linspace(zz.max() * 0.14, zz.max() * 0.94, 8)
     ax.contourf(gx, gy, zz, levels=levels, cmap="Greys", alpha=0.26, zorder=2)
@@ -177,8 +183,7 @@ def build_figure6():
     v3 = json.loads((V3_CAMP / "analysis/MASTER_RESULTS_V3.json").read_text())
     pc = json.loads((V3_CAMP / "analysis/PROBE_C_CYCLE_UNC_TTPC.json").read_text())
     conf = v3["conformal_9bench"]
-    cache = np.load(V3_CAMP / "analysis/fig6_trustworthy_cache.npz")
-    cases = json.loads((V3_CAMP / "analysis/fig6_trustworthy_cases.json").read_text())
+    cache = np.load(V3_CAMP / "analysis/fig6_trustworthy_full13846_fp32.npz")
     bidir_rows = [json.loads((V3_CAMP / f"runs/vt3_vb_bidir_s{s}/summary.json").read_text()) for s in range(4)]
     wn = cache["wn"]
 
@@ -186,7 +191,7 @@ def build_figure6():
     fig.patch.set_facecolor("#FFFFFF")
 
     # =========================================================================
-    # ROW 1: PANELS a, b (y: 1.2..55.5 mm — APPROVED!)
+    # ROW 1: PANELS a, b (y: 1.2..55.5 mm — FULL n=13,846 ViBench + n=481 NIST)
     # =========================================================================
     panel_letter(fig, 1.8, 1.2, "a")
     vb_mae = cache["vb_true_mae"] * 100.0
@@ -195,18 +200,22 @@ def build_figure6():
     n_mae  = cache["nist_true_mae"] * 100.0
     n_ufp  = cache["nist_ufp"] * 100.0
 
+    rho_vb_cyc = float(spearmanr(vb_cyc, vb_mae)[0])
+    rho_vb_ufp = float(spearmanr(vb_ufp, vb_mae)[0])
+    rho_ni_ufp = float(spearmanr(n_ufp, n_mae)[0])
+
     ax_a1 = add_ax_mm(fig, 13.0, 7.8, 29.8, 37.6)
-    draw_contour_gate(ax_a1, vb_cyc, vb_mae, cases["vb_rho_cyc"], "Naive cycle", BERRY,
+    draw_contour_gate(ax_a1, vb_cyc, vb_mae, rho_vb_cyc, "Naive cycle", BERRY,
                       show_ylabel=True, show_gates=False)
     ax_a1.set_xlabel(r"$u_{\mathrm{cyc}}$ ($\times 10^{-2}$)", fontsize=8.0, fontweight="bold", labelpad=1.4)
 
     ax_a2 = add_ax_mm(fig, 45.2, 7.8, 29.8, 37.6)
-    draw_contour_gate(ax_a2, vb_ufp, vb_mae, cases["vb_rho_ufp"], r"ViBench: $u_{\mathrm{FP}}$", EMERALD_DK,
+    draw_contour_gate(ax_a2, vb_ufp, vb_mae, rho_vb_ufp, r"ViBench: $u_{\mathrm{FP}}$", EMERALD_DK,
                       show_ylabel=False, show_gates=True)
     ax_a2.set_xlabel(r"$u_{\mathrm{FP}}$ ($\times 10^{-2}$)", fontsize=8.0, fontweight="bold", labelpad=1.4)
 
     ax_a3 = add_ax_mm(fig, 83.2, 7.8, 29.8, 37.6)
-    draw_contour_gate(ax_a3, n_ufp, n_mae, cases["nist_rho_ufp"], r"NIST: $u_{\mathrm{FP}}$", STEEL,
+    draw_contour_gate(ax_a3, n_ufp, n_mae, rho_ni_ufp, r"NIST: $u_{\mathrm{FP}}$", STEEL,
                       show_ylabel=False, show_gates=True)
     ax_a3.set_yticks([0, 2, 4, 6])
     ax_a3.set_yticklabels(["0", "2", "4", "6"], fontsize=7.5)
@@ -243,9 +252,11 @@ def build_figure6():
         ax_b.plot([xpos - 0.18, xpos + 0.18], [med_v, med_v], color=INK, lw=1.95, zorder=6)
 
     ax_b.axvline(1.825, color="#CBD5E1", lw=0.75, ls=":", zorder=1)
+    vb_drop_b = (1.0 - vb_acc.mean() / vb_mae.mean()) * 100.0
+    ni_drop_b = (1.0 - ni_acc.mean() / n_mae.mean()) * 100.0
     for xa, xb, yt, txt, tcol in [
-        (0.70, 1.30, 3.30, "−28% MAE", EMERALD_DK),
-        (2.35, 2.95, 5.42, "−13% MAE", STEEL),
+        (0.70, 1.30, 3.30, f"−{vb_drop_b:.0f}% MAE", EMERALD_DK),
+        (2.35, 2.95, 5.42, f"−{ni_drop_b:.0f}% MAE", STEEL),
     ]:
         ax_b.plot([xa, xa, xb, xb], [yt - 0.24, yt, yt, yt - 0.24], color=INK, lw=0.90)
         ax_b.text(0.5 * (xa + xb), yt + 0.16, txt, ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=tcol)
@@ -298,8 +309,8 @@ def build_figure6():
     ax_c.plot(rets, ni_fp_rc, color=STEEL,   lw=1.50, marker="s", ms=3.9, mfc=STEEL,   mec=INK, mew=0.45, label=r"NIST $u_{\mathrm{FP}}$", zorder=4)
     ax_c.plot(rets, vb_fp_rc, color=EMERALD, lw=1.65, marker="o", ms=4.2, mfc=EMERALD, mec=INK, mew=0.50, label=r"VB $u_{\mathrm{FP}}$", zorder=5)
 
-    ax_c.text(20.5, vb_fp_rc[-1] - 2.5, "−41%", ha="left", va="top", fontsize=7.2, fontweight="bold", color=EMERALD_DK)
-    ax_c.text(20.5, ni_fp_rc[-1] + 2.4, "−33%", ha="left", va="bottom", fontsize=7.2, fontweight="bold", color=STEEL)
+    ax_c.text(20.5, vb_fp_rc[-1] - 2.5, f"−{100.0 - vb_fp_rc[-1]:.0f}%", ha="left", va="top", fontsize=7.2, fontweight="bold", color=EMERALD_DK)
+    ax_c.text(20.5, ni_fp_rc[-1] + 2.4, f"−{100.0 - ni_fp_rc[-1]:.0f}%", ha="left", va="bottom", fontsize=7.2, fontweight="bold", color=STEEL)
 
     ax_c.set_xlim(106, 11)
     ax_c.set_xticks([100, 60, 20])
@@ -361,7 +372,7 @@ def build_figure6():
                          s=12, fc="#FFFFFF", ec=INK, lw=0.55, zorder=5)
 
     ax_d.plot([1.00, 1.00, 3.00, 3.00], [0.85, 0.90, 0.90, 0.85], color=INK, lw=0.88, zorder=5)
-    ax_d.text(2.25, 0.918, "3.1×", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=EMERALD_DK)
+    ax_d.text(2.25, 0.918, f"{vb_mean[3] / vb_mean[1]:.1f}×", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=EMERALD_DK)
 
     leg_d = [
         Patch(facecolor=EMERALD, edgecolor=INK, lw=0.65, label="ViBench"),
@@ -433,9 +444,10 @@ def build_figure6():
     vb_cc, _ = cal_curves(cache["vb_true_mae"], cache["vb_ufp"])
     ni_cc, ni_raw = cal_curves(cache["nist_true_mae"], cache["nist_ufp"])
     p_vb = rng_f.permutation(len(cache["vb_true_mae"]))
-    sc_vb = cache["vb_true_mae"][p_vb[:500]] / (cache["vb_ufp"][p_vb[:500]] + 1e-8)
+    n_vb_cal = len(cache["vb_true_mae"]) // 2
+    sc_vb = cache["vb_true_mae"][p_vb[:n_vb_cal]] / (cache["vb_ufp"][p_vb[:n_vb_cal]] + 1e-8)
     ni_ood = np.array([
-        np.mean(cache["nist_true_mae"] <= np.quantile(sc_vb, min(1.0, np.ceil(501 * lv) / 500)) * (cache["nist_ufp"] + 1e-8)) * 100.0
+        np.mean(cache["nist_true_mae"] <= np.quantile(sc_vb, min(1.0, np.ceil((n_vb_cal + 1) * lv) / n_vb_cal)) * (cache["nist_ufp"] + 1e-8)) * 100.0
         for lv in levels
     ])
     lv_pct = levels * 100.0
