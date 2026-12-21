@@ -60,7 +60,7 @@ plt.rcParams.update({
     "savefig.facecolor": "white",
 })
 
-W, H = 180.0, 193.0
+W, H = 180.0, 187.5
 
 # === EXACT GOLD-STANDARD PALETTE (Sampled from s41586-024-08378-w MUSK & s42256-026-01198-9 Mac-Diff) ===
 INK        = "#111111"
@@ -136,44 +136,58 @@ def build_goldstandard_fig1():
     rruff_ra = norm01(np.load(rruff_dir / "raman_native.npy")[383])
     rruff_ir = norm01(np.load(rruff_dir / "ir_native.npy")[383])
 
+    # Real locally adaptive 95% u_FP conformal half-widths for NIST #80
+    f6_cache = np.load(V3_CAMP / "analysis/fig6_trustworthy_full13846_fp32.npz")
+    hw_80 = f6_cache["nist_halfwidth_bin"][80].astype(np.float64)
+
     sc_cache = np.load(V3_CAMP / "analysis/fig1_nist_v3_scatter_cache.npz")
 
     # --- Canvas & Pure Flat Gold-Standard Primitives ---
     fig = plt.figure(figsize=(W / 25.4, H / 25.4), dpi=300)
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=1)
     ax.set(xlim=(0.0, W), ylim=(H, 0.0))
     ax.axis("off")
 
+    ax_top = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="none", zorder=60)
+    ax_top.set(xlim=(0.0, W), ylim=(H, 0.0))
+    ax_top.axis("off")
+
+    y_sh = [0.0]
+
     def text(x, y, s, fs=7.5, col=INK, ha="center", va="center", bold=False, italic=False, rotation=0, z=20):
         return ax.text(
-            x, y, s, fontsize=fs, color=col, ha=ha, va=va,
+            x, y + y_sh[0], s, fontsize=fs, color=col, ha=ha, va=va,
             weight="bold" if bold else "normal",
             style="italic" if italic else "normal",
             rotation=rotation, rotation_mode="anchor", zorder=z, clip_on=False,
         )
 
     def line(pts, col=INK, lw=0.70, ls="-", alpha=1.0, z=8):
-        return ax.plot(*zip(*pts), color=col, lw=lw, ls=ls, alpha=alpha, zorder=z,
+        spts = [(px, py + y_sh[0]) for px, py in pts]
+        return ax.plot(*zip(*spts), color=col, lw=lw, ls=ls, alpha=alpha, zorder=z,
                        clip_on=False, solid_capstyle="round")[0]
 
     def rect(x, y, w, h, fc="white", ec=INK, lw=0.65, r=0.0, ls="-", z=4):
+        yy = y + y_sh[0]
         if r > 0:
-            q = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}",
+            q = FancyBboxPatch((x, yy), w, h, boxstyle=f"round,pad=0,rounding_size={r}",
                                fc=fc, ec=ec, lw=lw, ls=ls, zorder=z)
         else:
-            q = Rectangle((x, y), w, h, fc=fc, ec=ec, lw=lw, ls=ls, zorder=z)
+            q = Rectangle((x, yy), w, h, fc=fc, ec=ec, lw=lw, ls=ls, zorder=z)
         ax.add_patch(q)
         return q
 
     def arrow(p, q, col=INK, lw=0.78, ms=5.5, rad=0.0, ls="-", shrink=0.2, z=14):
+        p2 = (p[0], p[1] + y_sh[0])
+        q2 = (q[0], q[1] + y_sh[0])
         ax.add_patch(FancyArrowPatch(
-            p, q, arrowstyle="-|>", color=col, lw=lw, mutation_scale=ms,
+            p2, q2, arrowstyle="-|>", color=col, lw=lw, mutation_scale=ms,
             connectionstyle=f"arc3,rad={rad}", linestyle=ls,
             shrinkA=shrink, shrinkB=shrink, zorder=z, clip_on=False,
         ))
 
     def route(points, col=INK, lw=0.78, ms=5.2, r=0.7, ls="-", z=14):
-        pts = [np.array(v, float) for v in points]
+        pts = [np.array([v[0], v[1] + y_sh[0]], float) for v in points]
         verts, codes = [pts[0]], [MPath.MOVETO]
         for u, v, w_pt in zip(pts[:-2], pts[1:-1], pts[2:]):
             e, f = u - v, w_pt - v
@@ -193,7 +207,7 @@ def build_goldstandard_fig1():
         text(x + 4.0, y, title, 8.2, INK, ha="left", bold=False)
 
     def op_circle(x, y, sym="+", r=1.35, z=15):
-        ax.add_patch(Circle((x, y), r, fc="white", ec=INK, lw=0.68, zorder=z))
+        ax.add_patch(Circle((x, y + y_sh[0]), r, fc="white", ec=INK, lw=0.68, zorder=z))
         if sym == "+":
             line([(x - r * 0.55, y), (x + r * 0.55, y)], INK, 0.70, z=z + 1)
             line([(x, y - r * 0.55), (x, y + r * 0.55)], INK, 0.70, z=z + 1)
@@ -204,6 +218,7 @@ def build_goldstandard_fig1():
 
     def iso_cube(x, y, w, h, rows, cols, depth_n, dx=2.8, dy=2.2, cmap_cols=None, z=8):
         """Exact Mac-Diff (s42256-026-01198-9 Panel c) flat isometric gridded 3D cube."""
+        y = y + y_sh[0]
         if cmap_cols is None:
             cmap_cols = ["#FFFFFF", "#D8E8F7", "#8AB8E3", "#2F66A8"]
         rng = np.random.default_rng(19)
@@ -236,7 +251,7 @@ def build_goldstandard_fig1():
         """MUSK signature horizontal segmented colored embedding vector strip."""
         cw = w / n
         for i in range(n):
-            ax.add_patch(Rectangle((x + i * cw, y), cw, h,
+            ax.add_patch(Rectangle((x + i * cw, y + y_sh[0]), cw, h,
                                    fc=cols_list[i % len(cols_list)], ec=ec, lw=0.45, zorder=z))
 
     def draw_chemdraw_mol(geom, cx, cy, target_w=14.5, target_h=8.5, rot_deg=0.0, fs_el=5.9, lw_bond=0.72, z=14):
@@ -275,12 +290,12 @@ def build_goldstandard_fig1():
                 qx, qy = pp[a["id"]]
                 col_e = CRIMSON if el == "O" else (NAVY if el == "N" else INK)
                 lbl = f"{el}H" if (a.get("nh", 0) > 0 and el in ("O", "N")) else el
-                ax.text(qx, qy, lbl, fontsize=fs_el, color=col_e, ha="center", va="center",
+                ax.text(qx, qy + y_sh[0], lbl, fontsize=fs_el, color=col_e, ha="center", va="center",
                         weight="bold", zorder=z + 2, clip_on=False,
                         bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.88))
 
     def plotaxis(name, x, y, w, h):
-        p = fig.add_axes([x / W, (H - y - h) / H, w / W, h / H])
+        p = fig.add_axes([x / W, (H - (y + y_sh[0]) - h) / H, w / W, h / H], zorder=15)
         p.set_gid(name)
         p.set_facecolor("none")
         p.spines[["top", "right"]].set_visible(False)
@@ -290,431 +305,440 @@ def build_goldstandard_fig1():
         return p
 
     # =========================================================================
-    # PANEL A (y: 0..64 mm): Pure White Paper — ZERO Heavy Gray Boxes/Bars!
-    # Matches Panel b's ultra-clean crisp Nature typography & airy whitespace!
+    # PANEL A (Left, x: 0.5..106.5) & PANEL B (Right, x: 109.5..179.5)
+    # Clean letter tags a / b ONLY (no top sentence, no "Step 1/2" headers;
+    # larger & bolder typography for effortless journal legibility!)
     # =========================================================================
-    heading(0.5, 2.5, "a", "Physics-guided vibrational model pretraining and closed-loop alignment")
+    text(0.5, 2.2, "a", 11.5, INK, ha="left", bold=True, z=25)
+    text(109.2, 2.2, "b", 11.5, INK, ha="left", bold=True, z=25)
 
-    # --- STEP 1 (Left, x: 0.8..106.8 mm) — Pure white paper, ZERO gray dividers! ---
-    text(1.2, 8.6, "Step 1: Sim-to-real spectral translation pretraining", 7.3, INK, ha="left", bold=True, z=5)
-
-    # Left VISUAL inputs (ZERO word walls!)
-    u_n = (wn_nist - wn_nist[0]) / (wn_nist[-1] - wn_nist[0])
+    # Left VISUAL inputs
     mk_sub = (wn_nist >= 800) & (wn_nist <= 1850)
     u_sub = (wn_nist[mk_sub] - wn_nist[mk_sub][0]) / (wn_nist[mk_sub][-1] - wn_nist[mk_sub][0])
-    xs_sub = 4.0 + 23.2 * u_sub
     dft_ir_u = norm01(np.load(dn / "dft_ir.npy")[u_idx[80]])[mk_sub]
     dft_ra_s = dft_ra_u[mk_sub]
 
-    # (1) Top visual: Taller, crystal-clear Paired DFT IR + Raman spectra + legible ChemDraw molecule!
-    rect(3.2, 13.0, 25.0, 17.6, fc="white", ec=INK, lw=0.60, r=0.5, z=4)
-    xs_sub = 4.0 + 23.4 * u_sub
-    line(list(zip(xs_sub, 22.0 - 6.2 * dft_ir_u)), CRIMSON, lw=0.85, z=6)
-    line(list(zip(xs_sub, 29.4 - 5.6 * dft_ra_s)), NAVY, lw=0.85, z=6)
-    text(4.6, 15.0, "IR", 5.8, CRIMSON, ha="left", bold=True, z=7)
-    text(4.6, 24.4, "Raman", 5.8, NAVY, ha="left", bold=True, z=7)
-    # 1.5x larger, crisp, ultra-legible molecule sitting cleanly in the spacious top-right sky!
-    draw_chemdraw_mol(mol_n80, 20.6, 16.8, target_w=11.4, target_h=6.4, fs_el=5.3, lw_bond=0.62, z=8)
-    text(15.7, 32.8, "ViBench train (64.6k)", 6.0, INK, bold=True)
+    # (1) Top visual: Paired DFT IR + Raman spectra + ChemDraw molecule
+    rect(2.0, 6.4, 23.8, 17.0, fc="white", ec=INK, lw=0.62, r=0.6, z=4)
+    xs_sub = 2.8 + 22.2 * u_sub
+    line(list(zip(xs_sub, 15.2 - 5.8 * dft_ir_u)), CRIMSON, lw=0.88, z=6)
+    line(list(zip(xs_sub, 22.0 - 5.2 * dft_ra_s)), NAVY, lw=0.88, z=6)
+    text(3.2, 8.6, "IR", 6.6, CRIMSON, ha="left", bold=True, z=7)
+    text(3.2, 17.4, "Raman", 6.5, NAVY, ha="left", bold=True, z=7)
+    draw_chemdraw_mol(mol_n80, 18.8, 10.2, target_w=10.8, target_h=6.0, fs_el=5.3, lw_bond=0.62, z=8)
+    text(13.9, 25.7, "ViBench train (64.6k)", 6.6, INK, bold=True)
 
-    # Clean '+' operator centered symmetrically between the two taller visual boxes
-    line([(14.3, 36.4), (17.1, 36.4)], "#6B7280", lw=1.55, z=5)
-    line([(15.7, 35.0), (15.7, 37.8)], "#6B7280", lw=1.55, z=5)
-
-    # (2) Bottom visual: Taller, balanced Differentiable PhysAug waveform graphic!
-    rect(3.2, 39.8, 25.0, 17.2, fc="white", ec=INK, lw=0.60, r=0.5, z=4)
+    # (2) Bottom visual: Differentiable PhysAug waveform graphic
+    rect(2.0, 33.4, 23.8, 16.6, fc="white", ec=INK, lw=0.62, r=0.6, z=4)
     gx = np.linspace(0.0, 1.0, 180)
     y_clean = 0.92 * np.exp(-((gx - 0.36) / 0.045) ** 2) + 0.58 * np.exp(-((gx - 0.68) / 0.042) ** 2)
     y_base = 0.06 + 0.16 * gx + 0.06 * np.sin(np.pi * gx)
     y_phys = np.clip(y_base + 0.66 * np.exp(-((gx - 0.42) / 0.088) ** 2) + 0.44 * np.exp(-((gx - 0.74) / 0.080) ** 2), 0.0, 0.98)
-    px_g = 4.2 + 23.0 * gx
-    py_c = 55.4 - 13.0 * y_clean
-    py_p = 55.4 - 13.0 * y_phys
-    py_b = 55.4 - 13.0 * y_base
+    px_g = 3.0 + 21.8 * gx
+    py_c = 48.4 - 12.4 * y_clean
+    py_p = 48.4 - 12.4 * y_phys
+    py_b = 48.4 - 12.4 * y_base
     ax.add_patch(Polygon(list(zip(px_g, py_p)) + list(zip(px_g[::-1], py_b[::-1])),
                          closed=True, fc=SKY, ec="none", alpha=0.55, zorder=5))
     line(list(zip(px_g, py_c)), "#7A828C", lw=0.75, ls="--", z=6)
     line(list(zip(px_g, py_b)), "#9AA2AC", lw=0.58, ls=":", z=6)
     line(list(zip(px_g, py_p)), NAVY, lw=0.98, z=7)
-    arrow((12.2, 42.4), (15.2, 42.4), CRIMSON, lw=0.70, ms=4.0, z=9)
-    text(18.5, 42.4, r"$\Delta\tilde{\nu}$", 6.0, CRIMSON, bold=True, z=9)
-    text(15.7, 59.3, "PhysAug", 6.4, INK, bold=True)
+    arrow((10.6, 36.0), (13.6, 36.0), CRIMSON, lw=0.75, ms=4.2, z=9)
+    text(17.1, 36.0, r"$\Delta\tilde{\nu}$", 6.8, CRIMSON, bold=True, z=9)
+    text(13.9, 52.3, "PhysAug", 6.9, INK, bold=True)
 
-    arrow((28.8, 36.4), (32.6, 36.4), NAVY, lw=0.95, ms=5.8)
+    # === ARTISTIC CONVERGING FLOW + SCULPTED MERGE ARROW ===
+    ax.add_patch(Circle((13.9, 29.7), 1.95, fc="#F3F4F6", ec="#6B7280", lw=0.68, zorder=7))
+    line([(12.90, 29.7), (14.90, 29.7)], "#22262E", lw=0.95, z=8)
+    line([(13.9, 28.70), (13.9, 30.70)], "#22262E", lw=0.95, z=8)
 
-    # Center MUSK solid navy model block + crisp vertical colored token strips centered symmetrically!
-    text(48.2, 16.4, r"Target $\hat{y}_t(\tilde{\nu}_t)$", 6.6, INK)
+    t_b = np.linspace(0.0, 1.0, 60)
+    def cubic_bez(p0, p1, p2, p3, t):
+        return ((1 - t) ** 3)[:, None] * p0 + (3 * (1 - t) ** 2 * t)[:, None] * p1 + \
+               (3 * (1 - t) * t ** 2)[:, None] * p2 + (t ** 3)[:, None] * p3
+
+    c_top = cubic_bez(np.array([26.0, 15.0]), np.array([29.2, 15.0]),
+                      np.array([26.6, 29.7]), np.array([29.2, 29.7]), t_b)
+    c_bot = cubic_bez(np.array([26.0, 41.6]), np.array([29.2, 41.6]),
+                      np.array([26.6, 29.7]), np.array([29.2, 29.7]), t_b)
+    ax.plot(c_top[:, 0], c_top[:, 1], color="#D1D5DB", lw=2.1, solid_capstyle="round", zorder=5)
+    ax.plot(c_bot[:, 0], c_bot[:, 1], color="#D1D5DB", lw=2.1, solid_capstyle="round", zorder=5)
+    ax.plot(c_top[:, 0], c_top[:, 1], color="#4B5563", lw=0.90, solid_capstyle="round", zorder=7)
+    ax.plot(c_bot[:, 0], c_bot[:, 1], color="#4B5563", lw=0.90, solid_capstyle="round", zorder=7)
+    ax.add_patch(Circle((29.0, 29.7), 0.74, fc="#4B5563", ec="white", lw=0.45, zorder=9))
+    art_arr = [
+        (28.9, 29.25), (30.6, 29.25), (30.15, 27.95),
+        (32.9, 29.7),
+        (30.15, 31.45), (30.6, 30.15), (28.9, 30.15),
+    ]
+    ax.add_patch(Polygon(art_arr, closed=True, fc="#374151", ec="#374151", lw=0.35, joinstyle="round", zorder=10))
+
+    # Center VibraFM model block — Clean Matte Gray + Larger Bold Black Text!
+    text(48.1, 9.6, r"Target $\hat{y}_t(\tilde{\nu}_t)$", 7.4, INK, bold=True)
     top_cols = ["#93C5E8", "#5B9BD5", "#2F5FA7", "#8AB8E3", "#5B9BD5", "#A6D4D0", "#3CA39C", "#5B9BD5"]
     for i, c_t in enumerate(top_cols):
-        rect(35.0 + i * 3.3, 19.4, 2.2, 6.0, fc=c_t, ec="none", r=0.3, z=5)
+        rect(34.9 + i * 3.3, 12.8, 2.2, 5.8, fc=c_t, ec="none", r=0.3, z=5)
 
-    # Solid navy rounded core model block
-    vx0, vy0, vw0, vh0 = 33.2, 29.5, 30.0, 13.2
-    rect(vx0, vy0, vw0, vh0, fc=NAVY, ec=NAVY, lw=0.6, r=1.8, z=6)
-    text(48.2, 34.0, "VibraFM", 8.5, "white", bold=True, z=8)
-    text(48.2, 38.6, "SF-Block ×8", 6.5, "#DCEBFA", z=8)
+    vx0, vy0, vw0, vh0 = 33.2, 22.8, 29.8, 13.8
+    rect(vx0, vy0, vw0, vh0, fc="#E2E5EA", ec="#374151", lw=0.82, r=1.8, z=6)
+    text(48.1, 27.6, "VibraFM", 10.6, INK, bold=True, z=8)
+    text(48.1, 32.7, "SF-Block ×8", 7.4, "#262B33", bold=True, z=8)
 
-    arrow((48.2, 29.2), (48.2, 25.8), INK, lw=0.78, ms=4.8)
-    arrow((48.2, 46.6), (48.2, 43.0), INK, lw=0.78, ms=4.8)
+    arrow((48.1, 22.5), (48.1, 19.0), INK, lw=0.82, ms=5.0)
+    arrow((48.1, 40.6), (48.1, 37.0), INK, lw=0.82, ms=5.0)
 
     bot_cols = ["#E8939B", "#D96670", "#E8939B", "#F2B6A0", "#E59866", "#D96670", "#F2B6A0", "#E8939B"]
     for i, c_b in enumerate(bot_cols):
-        rect(35.0 + i * 3.3, 47.0, 2.2, 6.0, fc=c_b, ec=INK if i in (1, 5) else "none", lw=0.45, r=0.3, z=5)
-    text(48.2, 56.2, r"Source $x_s(\tilde{\nu}_s)$", 6.6, INK)
+        rect(34.9 + i * 3.3, 41.0, 2.2, 5.8, fc=c_b, ec=INK if i in (1, 5) else "none", lw=0.45, r=0.3, z=5)
+    text(48.1, 50.2, r"Source $x_s(\tilde{\nu}_s)$", 7.4, INK, bold=True)
 
-    # Right dashed magnification cone snapped EXACTLY to the rounded corners!
-    zx0, zy0, zw0, zh0 = 69.8, 13.4, 34.5, 45.6
-    line([(vx0 + vw0 - 0.55, vy0 + 0.55), (zx0 + 0.55, zy0 + 0.55)], "#8A929C", lw=0.62, ls="--", z=3)
-    line([(vx0 + vw0 - 0.55, vy0 + vh0 - 0.55), (zx0 + 0.55, zy0 + zh0 - 0.55)], "#8A929C", lw=0.62, ls="--", z=3)
-    rect(zx0, zy0, zw0, zh0, fc="#F4F6F9", ec="#D5DBE3", lw=0.55, r=1.8, z=3)
+    # Right dashed magnification cone -> SF-Block (slightly widened boxes for larger bold fonts!)
+    zx0, zy0, zw0, zh0 = 69.2, 6.8, 36.4, 46.2
+    line([(vx0 + vw0 - 0.55, vy0 + 0.55), (zx0 + 0.55, zy0 + 0.55)], "#8A929C", lw=0.65, ls="--", z=3)
+    line([(vx0 + vw0 - 0.55, vy0 + vh0 - 0.55), (zx0 + 0.55, zy0 + zh0 - 0.55)], "#8A929C", lw=0.65, ls="--", z=3)
+    rect(zx0, zy0, zw0, zh0, fc="#F4F6F9", ec="#D5DBE3", lw=0.58, r=1.8, z=3)
 
-    # ULTRA-CLEAN single-skip SF-DiT layer zoom-in (ZERO text/arrow collisions, 100% textbook clear!)
-    zcx = zx0 + zw0 * 0.5  # 87.05
-    text(zx0 + 2.2, zy0 + 2.8, "SF-Block", 6.3, INK, ha="left", bold=True, z=6)
+    zcx = zx0 + zw0 * 0.5 - 0.5  # 86.9 (leaves crisp margin for right-side skip line!)
+    text(zx0 + 2.2, zy0 + 3.0, "SF-Block", 7.3, INK, ha="left", bold=True, z=6)
 
-    # Top merge (+) + outgoing arrow
-    op_circle(zcx, 21.6, sym="+", r=1.25, z=9)
-    arrow((zcx, 20.2), (zcx, 16.4), INK, lw=0.72, ms=4.4)
+    op_circle(zcx, 15.2, sym="+", r=1.32, z=9)
+    arrow((zcx, 13.7), (zcx, 9.8), INK, lw=0.76, ms=4.5)
 
-    # Parallel Dual Operators (cleanly framed, zero text touching arrows!)
-    rect(72.0, 26.8, 28.8, 13.6, fc="none", ec=INK, lw=0.58, ls="--", r=0.8, z=4)
-    rect(73.2, 28.2, 12.6, 10.8, fc=SKY, ec="none", r=0.8, z=5)
-    text(79.5, 31.8, r"$\tilde{\nu}$-RoPE", 6.4, INK, bold=True)
-    text(79.5, 35.8, "Attention", 6.0, INK)
-    rect(87.0, 28.2, 12.6, 10.8, fc=BUTTER, ec="none", r=0.8, z=5)
-    text(93.3, 31.8, "1D rFFT", 6.4, INK, bold=True)
-    text(93.3, 35.8, "Operator", 6.0, INK)
+    rect(71.2, 20.4, 30.8, 14.0, fc="none", ec=INK, lw=0.62, ls="--", r=0.8, z=4)
+    rect(72.3, 21.8, 13.8, 11.2, fc=SKY, ec="none", r=0.8, z=5)
+    text(79.2, 25.4, r"$\tilde{\nu}$-RoPE", 7.3, INK, bold=True)
+    text(79.2, 29.8, "Attention", 6.8, INK, bold=True)
+    rect(87.1, 21.8, 13.8, 11.2, fc=BUTTER, ec="none", r=0.8, z=5)
+    text(94.0, 25.4, "1D rFFT", 7.3, INK, bold=True)
+    text(94.0, 29.8, "Operator", 6.8, INK, bold=True)
 
-    # Shared Low-rank adaLN feeding BOTH parallel operators cleanly (soft crisp neutral matching Panel b!)
-    rect(76.2, 44.6, 21.6, 7.2, fc="#E4E6EA", ec=INK, lw=0.55, r=0.6, z=5)
-    text(zcx, 48.2, "Low-rank adaLN", 6.3, INK)
+    rect(74.8, 38.4, 24.2, 7.4, fc="#E4E6EA", ec=INK, lw=0.58, r=0.6, z=5)
+    text(zcx, 42.1, "Low-rank adaLN", 7.1, INK, bold=True)
 
-    # Clean bottom input stem -> branch dot -> adaLN -> fork to both branches -> merge into top (+) + ONE clean skip!
-    ax.add_patch(Circle((zcx, 55.2), 0.48, fc=INK, ec="none", zorder=10))
-    line([(zcx, 57.6), (zcx, 55.2)], INK, lw=0.72, z=8)
-    arrow((zcx, 55.2), (zcx, 52.0), INK, lw=0.72, ms=4.2)
-    # Fork from adaLN up into left (nu-RoPE) & right (1D rFFT)
-    line([(zcx, 44.6), (zcx, 42.4)], INK, lw=0.70, z=8)
-    line([(79.5, 42.4), (93.3, 42.4)], INK, lw=0.70, z=8)
-    arrow((79.5, 42.4), (79.5, 39.2), INK, lw=0.68, ms=3.8)
-    arrow((93.3, 42.4), (93.3, 39.2), INK, lw=0.68, ms=3.8)
-    # Merge from both operators up into top (+)
-    line([(79.5, 28.2), (79.5, 24.8)], INK, lw=0.70, z=8)
-    line([(93.3, 28.2), (93.3, 24.8)], INK, lw=0.70, z=8)
-    line([(79.5, 24.8), (93.3, 24.8)], INK, lw=0.70, z=8)
-    arrow((zcx, 24.8), (zcx, 23.0), INK, lw=0.70, ms=4.0)
-    # ONE crisp textbook residual skip from bottom dot around right side directly into top (+)
-    route([(zcx, 55.2), (102.6, 55.2), (102.6, 21.6), (zcx + 1.5, 21.6)], INK, lw=0.68, ms=4.2, r=0.8)
+    ax.add_patch(Circle((zcx, 49.2), 0.50, fc=INK, ec="none", zorder=10))
+    line([(zcx, 51.8), (zcx, 49.2)], INK, lw=0.76, z=8)
+    arrow((zcx, 49.2), (zcx, 46.0), INK, lw=0.76, ms=4.4)
+    line([(zcx, 38.4), (zcx, 36.2)], INK, lw=0.74, z=8)
+    line([(79.2, 36.2), (94.0, 36.2)], INK, lw=0.74, z=8)
+    arrow((79.2, 36.2), (79.2, 33.2), INK, lw=0.72, ms=4.0)
+    arrow((94.0, 36.2), (94.0, 33.2), INK, lw=0.72, ms=4.0)
+    line([(79.2, 21.8), (79.2, 18.4)], INK, lw=0.74, z=8)
+    line([(94.0, 21.8), (94.0, 18.4)], INK, lw=0.74, z=8)
+    line([(79.2, 18.4), (94.0, 18.4)], INK, lw=0.74, z=8)
+    arrow((zcx, 18.4), (zcx, 16.7), INK, lw=0.74, ms=4.2)
+    route([(zcx, 49.2), (103.8, 49.2), (103.8, 15.2), (zcx + 1.5, 15.2)], INK, lw=0.72, ms=4.3, r=0.8)
 
-    # --- STEP 2 (Right, x: 110.5..179.5 mm) — Pure white paper, ZERO gray dividers! ---
-    text(110.5, 8.6, "Step 2: Closed-loop contrastive alignment", 7.3, INK, ha="left", bold=True, z=5)
+    # (Bottom captions removed per user request for maximum open-white Nature clarity!)
 
-    # Left Dual-View box: CLEANLY SEPARATED upper IR (x_s) + lower virtual Raman (ŷ_t) — crystal clear!
-    rect(111.0, 13.0, 19.2, 13.0, fc="white", ec=FRAME_GR, lw=0.55, r=0.4, z=4)
-    xs_m = 111.8 + 17.6 * u_sub
-    line(list(zip(xs_m, 18.8 - 4.8 * exp_ir_u[mk_sub])), CRIMSON, lw=0.80, z=6)
-    line(list(zip(xs_m, 25.0 - 4.8 * np.clip(pred_ttpe_u[mk_sub], 0, 1))), NAVY, lw=0.80, z=6)
-    text(112.2, 14.8, r"$x_s$", 5.4, CRIMSON, ha="left", bold=True, z=7)
-    text(112.2, 21.2, r"$\hat{y}_t$", 5.4, NAVY, ha="left", bold=True, z=7)
-    text(120.6, 27.8, "Dual-view spectra", 5.8, INK)
+    # --- PANEL B (Right, x: 110.2..179.5 mm) — Larger & Bolder Typography! ---
+    rect(110.4, 6.6, 19.0, 12.8, fc="white", ec=FRAME_GR, lw=0.58, r=0.5, z=4)
+    xs_m = 111.2 + 17.4 * u_sub
+    line(list(zip(xs_m, 12.4 - 4.7 * exp_ir_u[mk_sub])), CRIMSON, lw=0.85, z=6)
+    line(list(zip(xs_m, 18.4 - 4.7 * np.clip(pred_ttpe_u[mk_sub], 0, 1))), NAVY, lw=0.85, z=6)
+    text(111.6, 8.6, r"$x_s$", 6.4, CRIMSON, ha="left", bold=True, z=7)
+    text(111.6, 14.8, r"$\hat{y}_t$", 6.4, NAVY, ha="left", bold=True, z=7)
+    text(119.9, 21.6, "Dual-view spectra", 6.5, INK, bold=True)
 
-    rect(111.0, 30.4, 19.2, 12.2, fc="#FFFDF5", ec=FRAME_GR, lw=0.55, r=0.4, z=4)
-    draw_chemdraw_mol(mol_n80, 120.6, 36.5, target_w=14.4, target_h=8.0, fs_el=5.4, lw_bond=0.64, z=8)
-    text(120.6, 44.6, "Molecule graph", 5.8, INK)
+    rect(110.4, 24.2, 19.0, 12.0, fc="#FFFDF5", ec=FRAME_GR, lw=0.58, r=0.5, z=4)
+    draw_chemdraw_mol(mol_n80, 119.9, 30.2, target_w=14.4, target_h=7.8, fs_el=5.5, lw_bond=0.65, z=8)
+    text(119.9, 38.5, "Molecule graph", 6.5, INK, bold=True)
 
-    # Center stacked Spectral & Molecular Encoders
-    rect(135.2, 14.4, 14.6, 10.2, fc=SKY, ec=NAVY, lw=0.62, r=0.6, z=5)
-    text(142.5, 17.8, "Spectral", 6.2, INK, bold=True)
-    text(142.5, 21.4, "encoder", 6.0, INK)
+    rect(133.6, 8.0, 16.0, 10.4, fc=SKY, ec=NAVY, lw=0.66, r=0.6, z=5)
+    text(141.6, 11.4, "Spectral", 7.0, INK, bold=True)
+    text(141.6, 15.2, "encoder", 6.6, INK, bold=True)
 
-    rect(135.2, 31.4, 14.6, 10.2, fc=BUTTER, ec="#B38B24", lw=0.62, r=0.6, z=5)
-    text(142.5, 34.8, "Molecular", 6.2, INK, bold=True)
-    text(142.5, 38.4, "encoder", 6.0, INK)
+    rect(133.6, 25.0, 16.0, 10.4, fc=BUTTER, ec="#B38B24", lw=0.66, r=0.6, z=5)
+    text(141.6, 28.4, "Molecular", 7.0, INK, bold=True)
+    text(141.6, 32.2, "encoder", 6.6, INK, bold=True)
 
-    arrow((130.5, 19.5), (134.9, 19.5), INK, lw=0.70, ms=4.5)
-    arrow((130.5, 36.5), (134.9, 36.5), INK, lw=0.70, ms=4.5)
+    arrow((129.7, 13.2), (133.3, 13.2), INK, lw=0.74, ms=4.6)
+    arrow((129.7, 30.2), (133.3, 30.2), INK, lw=0.74, ms=4.6)
 
-    # Iconic MUSK 3x3 Cross-Modal Similarity Matrix on the right (flush with 178.5 mm right margin!)
-    text(168.7, 14.6, "Gated alignment", 6.3, INK)
-    mx0, my0, msz = 161.2, 22.0, 15.0
+    text(168.4, 8.2, "Gated alignment", 7.0, INK, bold=True)
+    mx0, my0, msz = 160.9, 15.8, 15.0
     csz = msz / 3.0
     for r_i in range(3):
         for c_i in range(3):
             fc_m = "#8C929A" if r_i == c_i else "#D5D8DD"
-            rect(mx0 + c_i * csz, my0 + r_i * csz, csz, csz, fc=fc_m, ec=INK, lw=0.45, z=5)
+            rect(mx0 + c_i * csz, my0 + r_i * csz, csz, csz, fc=fc_m, ec=INK, lw=0.48, z=5)
     for k_i, col_s in enumerate([NAVY, CRIMSON, TEAL]):
         ax.add_patch(RegularPolygon((mx0 + (k_i + 0.5) * csz, my0 - 2.2), numVertices=3 + k_i,
-                                    radius=1.35, fc=col_s, ec=INK, lw=0.40, zorder=8))
+                                    radius=1.35, fc=col_s, ec=INK, lw=0.42, zorder=8))
         ax.add_patch(RegularPolygon((mx0 - 2.3, my0 + (k_i + 0.5) * csz), numVertices=3 + k_i,
                                     radius=1.35, fc=BUTTER, ec=INK, lw=0.45, zorder=8))
-    arrow((150.1, 19.8), (159.4, 19.8), INK, lw=0.68, ms=4.2)
-    arrow((150.1, 36.5), (156.8, 29.8), INK, lw=0.68, ms=4.2)
-    text(168.7, 40.8, r"$u_{\mathrm{FP}}$ confidence gate", 6.0, TEAL, bold=True)
+    arrow((149.9, 13.6), (159.1, 13.6), INK, lw=0.72, ms=4.4)
+    arrow((149.9, 30.2), (156.5, 23.6), INK, lw=0.72, ms=4.4)
+    text(168.4, 34.8, r"$u_{\mathrm{FP}}$ confidence gate", 6.7, TEAL, bold=True)
 
-    # Bottom summary strip: ALL 4 Real Laboratory Domains spanning full width 111.0..178.5 mm!
-    text(111.0, 50.2, "Real laboratory validation (4 domains)", 6.4, INK, ha="left", bold=True, z=5)
+    text(110.4, 43.8, "Real laboratory validation (4 domains)", 6.9, INK, ha="left", bold=True, z=5)
     for cx_o, rx_o, fc_o, lbl_o in [
-        (119.6, 17.2, SKY,    "NIST-481 (ZS)"),
-        (138.7, 19.0, SAGE,   "SDBS-178 (2.2%)"),
-        (155.8, 13.2, BUTTER, "RRUFF"),
-        (170.9, 15.2, LILAC,  "OpenSpecy"),
+        (119.3, 17.8, SKY,    "NIST-481 (ZS)"),
+        (138.8, 19.8, SAGE,   "SDBS-178 (2.2%)"),
+        (155.8, 13.0, BUTTER, "RRUFF"),
+        (170.8, 15.8, LILAC,  "OpenSpecy"),
     ]:
-        ax.add_patch(Ellipse((cx_o, 57.0), rx_o, 6.4, fc=fc_o, ec="none", zorder=4))
-        text(cx_o, 57.0, lbl_o, 5.4, INK, z=6)
+        ax.add_patch(Ellipse((cx_o, 50.6), rx_o, 6.8, fc=fc_o, ec="none", zorder=4))
+        text(cx_o, 50.6, lbl_o, 5.9, INK, bold=True, z=6)
+
+    # (Bottom caption removed per user request — concise vertical rhythm into Panel c!)
 
     # =========================================================================
-    # PANEL B (y: 66..126 mm): 1:1 Mac-Diff Panel c Open-White-Paper Mechanistic Zoom-In!
-    # 100% code-exact to model_v3.py, ZERO wire crossings, 4 separate Q/K/V/rFFT exits!
+    # PANEL C (Left, x: 0.5..120.5 mm) & PANEL D (Right, x: 122.5..179.5 mm)
+    # Unified Classic Nature Blue + Crimson + Warm Amber + Pure White Palette
+    # (100% harmonized with Panels a, b, e, f!), enlarged boxes & bold fonts!
     # =========================================================================
-    heading(0.5, 67.5, "b", "Inside the Spectral-Fourier block and Cross-Grid physical wavenumber decoding")
+    y_sh[0] = -6.0
+    NPG_RED    = "#C4343B"
+    NPG_RED_BG = "#FCEAE7"
+    BLU_DK     = "#2F5FA7"
+    BLU_MD     = "#5B94CC"
+    BLU_LT     = "#CEE0F5"
+    BLU_BG     = "#EAF2FA"
+    NPG_AMB    = "#C46D17"
+    NPG_AMB_BG = "#FCF0DA"
+    NPG_AMB_MD = "#F6D9A8"
 
-    # --- Bottom Inputs (x: 1..100 mm, y: 117.0..122.2) — ZERO crossings! ---
-    # 1. Far-left Physical nu_s -> goes straight up far-left edge into QK-Norm!
-    rect(1.0, 117.0, 13.5, 5.2, fc=BUTTER, ec=INK, lw=0.62, z=5)
-    text(7.75, 119.6, r"Physical $\tilde{\nu}_s$", 6.4, INK)
+    text(0.5, 67.2, "c", 11.5, INK, ha="left", bold=True, z=25)
+    text(122.4, 67.2, "d", 11.5, INK, ha="left", bold=True, z=25)
 
-    # 2. Wide Patch tokens h_l directly aligned beneath Query, Key, Value (3 vertical exits + 1 right exit!)
-    rect(16.5, 117.0, 31.0, 5.2, fc=PEACH, ec=INK, lw=0.62, z=5)
-    text(32.0, 119.6, r"Patch tokens $h_\ell\ (N_s, D)$", 6.5, INK)
+    # --- Bottom Inputs (enlarged height 6.8 mm, bold 7.4 pt!) ---
+    rect(0.6, 114.6, 16.4, 6.8, fc=NPG_AMB_BG, ec=INK, lw=0.70, r=0.5, z=5)
+    text(8.8, 118.0, r"Physical $\tilde{\nu}_s$", 7.4, INK, bold=True)
 
-    # 3. Low-rank adaLN (C) cleanly bottom-right
-    rect(65.5, 117.0, 26.5, 5.2, fc="#E4E6EA", ec=INK, lw=0.62, z=5)
-    text(78.75, 119.6, r"Low-rank adaLN ($\mathcal{C}$)", 6.4, INK)
+    rect(18.0, 114.6, 35.6, 6.8, fc=NPG_RED_BG, ec=INK, lw=0.70, r=0.5, z=5)
+    text(35.8, 118.0, r"Patch tokens $h_\ell\ (N_s, D)$", 7.4, INK, bold=True)
 
-    # === LANE 1 (Left, x: 1..48 mm): nu-RoPE Multi-Head Attention ===
-    text(28.5, 73.8, r"$\tilde{\nu}$-RoPE multi-head attention", 7.1, INK, bold=True)
-    # 3 crisp Mac-Diff flat sage-green Query / Key / Value boxes with 3 SEPARATE STRAIGHT VERTICAL ARROWS!
-    q_xs = [(16.5, "Query"), (27.4, "Key"), (38.3, "Value")]
+    rect(66.2, 114.6, 32.0, 6.8, fc="#FFFFFF", ec=INK, lw=0.70, r=0.5, z=5)
+    text(82.2, 118.0, r"Low-rank adaLN ($\mathcal{C}$)", 7.3, INK, bold=True)
+
+    # === LANE 1 (Left, x: 1..52 mm): nu-RoPE MHA (unified Nature Blue family!) ===
+    text(29.8, 70.6, r"$\tilde{\nu}$-RoPE MHA", 8.5, INK, bold=True)
+    q_xs = [(18.0, "Query"), (30.3, "Key"), (42.6, "Value")]
     for qx, qlab in q_xs:
-        rect(qx, 104.2, 9.2, 4.8, fc=SAGE, ec=INK, lw=0.62, r=0.4, z=6)
-        text(qx + 4.6, 106.6, qlab, 6.3, INK)
-        # Straight vertical arrow from its OWN dedicated exit point on Patch tokens!
-        arrow((qx + 4.6, 116.8), (qx + 4.6, 109.3), INK, lw=0.68, ms=4.2)
+        rect(qx, 100.8, 11.0, 6.4, fc=BLU_BG, ec=INK, lw=0.68, r=0.5, z=6)
+        text(qx + 5.5, 104.0, qlab, 7.4, INK, bold=True)
+        arrow((qx + 5.5, 114.4), (qx + 5.5, 107.5), INK, lw=0.78, ms=4.6)
 
-    # QK-Norm · theta(nu_s) directly above Query & Key, fed cleanly from far-left Physical nu_s (ZERO crossings!)
-    rect(16.5, 95.8, 20.1, 4.5, fc=BUTTER, ec=INK, lw=0.58, r=0.4, z=6)
-    text(26.55, 98.05, r"QK-Norm · $\theta(\tilde{\nu}_s)$", 6.0, INK)
-    arrow((21.1, 104.0), (21.1, 100.5), INK, lw=0.65, ms=4.0)
-    arrow((32.0, 104.0), (32.0, 100.5), INK, lw=0.65, ms=4.0)
-    route([(7.75, 116.8), (7.75, 98.05), (16.2, 98.05)], INK, lw=0.65, ms=4.2, r=0.8)
+    rect(18.0, 91.6, 23.3, 5.9, fc=NPG_AMB_BG, ec=INK, lw=0.66, r=0.5, z=6)
+    text(29.65, 94.55, r"QK-Norm · $\theta(\tilde{\nu}_s)$", 7.2, INK, bold=True)
+    arrow((23.5, 100.6), (23.5, 97.7), INK, lw=0.74, ms=4.4)
+    arrow((35.8, 100.6), (35.8, 97.7), INK, lw=0.74, ms=4.4)
+    route([(8.8, 114.4), (8.8, 94.55), (17.7, 94.55)], INK, lw=0.74, ms=4.5, r=0.8)
 
-    # REAL saved 4-seed SDBS nu-RoPE attention heatmap (15.0 mm square)
-    p_att = fig.add_axes([19.0 / W, (H - 77.2 - 15.0) / H, 15.0 / W, 15.0 / H])
-    p_att.set_zorder(12)
-    cmap_att = LinearSegmentedColormap.from_list("md_att", ["#FFFFFF", "#D8E8F7", "#5B94CC", "#1D4E89"])
+    # Enlarged 15.8 mm square Attention heatmap (classic Nature Blue gradient)
+    p_att = fig.add_axes([21.0 / W, (H - (73.4 + y_sh[0]) - 15.8) / H, 15.8 / W, 15.8 / H], zorder=12)
+    cmap_att = LinearSegmentedColormap.from_list("nat_blue", ["#FFFFFF", "#D8E8F7", "#5B94CC", "#1D4E89"])
     p_att.imshow(a12, cmap=cmap_att, aspect="equal", interpolation="nearest")
     p_att.set(xticks=[], yticks=[])
     for sp_a in p_att.spines.values():
         sp_a.set_color(INK)
-        sp_a.set_linewidth(0.65)
-    arrow((26.55, 95.6), (26.55, 92.5), INK, lw=0.65, ms=4.2)
-    text(18.0, 84.5, "Attention\nmatrix", 5.8, SUB, ha="right")
+        sp_a.set_linewidth(0.72)
+    arrow((28.9, 91.4), (28.9, 89.4), INK, lw=0.74, ms=4.3)
+    text(19.6, 81.3, "Attention\nmatrix", 7.1, INK, ha="right", bold=True)
 
-    # Multiply with Value (straight vertical up from Value!) -> gated g_attn -> top merge (+)
-    op_circle(42.9, 82.8, sym="x", r=1.35, z=12)
-    arrow((34.3, 82.8), (41.3, 82.8), INK, lw=0.68, ms=4.2)
-    arrow((42.9, 104.0), (42.9, 84.4), INK, lw=0.68, ms=4.2)
-    text(47.2, 79.8, r"$g_{\mathrm{attn}}$", 7.2, INK)
+    # Multiply with Value -> gated g_attn -> top merge (+)
+    op_circle(48.1, 80.6, sym="x", r=1.50, z=12)
+    arrow((37.1, 80.6), (46.3, 80.6), INK, lw=0.78, ms=4.5)
+    arrow((48.1, 100.6), (48.1, 82.4), INK, lw=0.78, ms=4.5)
+    text(50.3, 77.5, r"$g_{\mathrm{attn}}$", 7.4, INK, bold=True)
 
-    # === LANE 2 (Middle, x: 51..103 mm): 1D Spectral-Fourier Operator (FP32) ===
-    # 100% CODE-EXACT to SpectralFourierBranch1D: z splits BEFORE rFFT into (rFFT->W_k->irFFT) || DWConv, merging via +!
-    text(78.5, 73.8, "1D Spectral-Fourier operator (FP32)", 7.1, INK, bold=True)
+    # === LANE 2 (Middle, x: 54..120 mm): 1D Spectral-Fourier Operator ===
+    text(84.5, 70.6, "1D Spectral-Fourier operator (FP32)", 8.4, INK, bold=True)
 
-    # 4th dedicated exit point from right edge of Patch tokens -> clean branch dot BEFORE rFFT!
-    ax.add_patch(Circle((56.8, 113.0), 0.45, fc=INK, ec="none", zorder=11))
-    line([(47.7, 119.6), (56.8, 119.6), (56.8, 113.0)], INK, lw=0.68, z=9)
+    ax.add_patch(Circle((60.8, 110.8 + y_sh[0]), 0.52, fc=INK, ec="none", zorder=11))
+    line([(53.8, 118.0), (60.8, 118.0), (60.8, 110.8)], INK, lw=0.78, z=9)
 
-    # Upward branch from dot -> rFFT
-    rect(52.0, 102.2, 9.6, 6.6, fc=LILAC, ec=INK, lw=0.62, r=0.4, z=6)
-    text(56.8, 105.5, "rFFT", 6.6, INK, bold=True)
-    arrow((56.8, 113.0), (56.8, 109.0), INK, lw=0.68, ms=4.2)
+    rect(55.2, 99.8, 11.2, 7.6, fc=NPG_AMB_MD, ec=INK, lw=0.68, r=0.5, z=6)
+    text(60.8, 103.6, "rFFT", 7.8, INK, bold=True)
+    arrow((60.8, 110.8), (60.8, 107.6), INK, lw=0.78, ms=4.5)
 
-    # Parallel right branch from dot BEFORE rFFT -> local DWConv (k = 3)! (100% exact to model_v3.py line 336!)
-    rect(66.5, 103.6, 17.2, 5.6, fc=SKY, ec=INK, lw=0.60, r=0.4, z=6)
-    text(75.1, 106.4, "DWConv (k = 3)", 6.0, INK)
-    route([(56.8, 113.0), (63.6, 113.0), (63.6, 106.4), (66.2, 106.4)], INK, lw=0.68, ms=4.2, r=0.6)
+    rect(69.2, 100.8, 22.4, 6.8, fc=NPG_AMB_BG, ec=INK, lw=0.68, r=0.5, z=6)
+    text(80.4, 104.2, "DWConv (k = 3)", 7.3, INK, bold=True)
+    route([(60.8, 110.8), (66.8, 110.8), (66.8, 104.2), (68.9, 104.2)], INK, lw=0.78, ms=4.5, r=0.6)
 
-    # Real NIST #80 harmonic spectrum (M = 32 active vs truncated)
-    p_fft = plotaxis("b_fft_gs", 51.2, 83.2, 16.5, 12.8)
+    # Enlarged real NIST #80 harmonic spectrum — exact M = 32 cutoff in Navy Blue!
+    p_fft = plotaxis("b_fft_gs", 54.4, 81.2, 17.8, 13.4)
     p_fft.set_zorder(12)
-    k_idx = np.arange(1, 39)
-    p_fft.bar(k_idx, fft_mag[1:39], width=0.68, color=[NAVY if k <= 26 else "#C8CDD5" for k in k_idx], edgecolor="none")
-    p_fft.axvline(26.5, color=CRIMSON, lw=0.70, ls="--")
-    p_fft.set(xlim=(0, 39.5), ylim=(0, 1.15), xticks=[], yticks=[])
+    k_idx = np.arange(1, 45)
+    p_fft.bar(k_idx, fft_mag[1:45], width=0.74, color=[BLU_DK if k <= 32 else "#D5DCE4" for k in k_idx], edgecolor="none")
+    p_fft.axvline(32.5, color=NPG_RED, lw=0.82, ls="--")
+    p_fft.set(xlim=(0, 45.5), ylim=(0, 1.15), xticks=[], yticks=[])
     p_fft.spines["left"].set_visible(False)
     p_fft.spines["bottom"].set_color(INK)
-    p_fft.spines["bottom"].set_linewidth(0.55)
-    arrow((56.8, 102.0), (56.8, 96.6), INK, lw=0.68, ms=4.2)
-    text(59.5, 80.5, "Harmonics (M = 32)", 5.7, SUB)
+    p_fft.spines["bottom"].set_linewidth(0.62)
+    arrow((60.8, 99.6), (60.8, 95.1), INK, lw=0.78, ms=4.5)
+    text(65.6, 78.6, "Harmonics (M = 32)", 6.5, INK, bold=True)
 
-    # Multiply with crisp Mac-Diff 3D isometric amber-gold cube W_k -> irFFT
-    op_circle(70.8, 88.8, sym="x", r=1.25, z=12)
-    arrow((68.0, 88.8), (69.4, 88.8), INK, lw=0.65, ms=4.0)
-    iso_cube(74.2, 84.4, 8.2, 8.2, 5, 5, 3, dx=2.3, dy=1.9,
-             cmap_cols=["#FFF9E0", "#FCE397", "#F2B652", "#D9822B"], z=9)
-    text(78.8, 95.5, r"Complex $W_k$", 6.1, INK)
+    # Multiply with larger 3D isometric Amber cube W_k -> irFFT
+    op_circle(74.8, 87.2, sym="x", r=1.40, z=12)
+    arrow((72.4, 87.2), (73.2, 87.2), INK, lw=0.74, ms=4.2)
+    iso_cube(77.8, 82.6, 8.8, 8.8, 5, 5, 3, dx=2.4, dy=2.0,
+             cmap_cols=["#FFF8E7", "#FDE0A6", "#EEAA46", "#C46D17"], z=9)
+    text(82.6, 94.6, r"Complex $W_k$", 7.3, INK, bold=True)
 
-    rect(86.6, 85.4, 9.2, 6.6, fc=LILAC, ec=INK, lw=0.62, r=0.4, z=6)
-    text(91.2, 88.7, "irFFT", 6.6, INK, bold=True)
-    arrow((84.9, 88.7), (86.3, 88.7), INK, lw=0.65, ms=4.0)
+    rect(90.4, 83.4, 10.6, 7.6, fc=NPG_AMB_MD, ec=INK, lw=0.68, r=0.5, z=6)
+    text(95.7, 87.2, "irFFT", 7.8, INK, bold=True)
+    arrow((89.2, 87.2), (90.1, 87.2), INK, lw=0.74, ms=4.2)
 
-    # Spectral branch merge (+): z_spec + DWConv(z) (100% faithful to line 336!)
-    op_circle(99.6, 88.7, sym="+", r=1.25, z=12)
-    arrow((96.0, 88.7), (98.2, 88.7), INK, lw=0.65, ms=4.0)
-    route([(83.9, 106.4), (99.6, 106.4), (99.6, 90.2)], INK, lw=0.68, ms=4.2, r=0.7)
-    text(102.8, 81.2, r"$g_{\mathrm{spec}}$", 7.2, INK)
+    op_circle(103.6, 87.2, sym="+", r=1.38, z=12)
+    arrow((101.2, 87.2), (102.0, 87.2), INK, lw=0.74, ms=4.2)
+    route([(91.8, 104.2), (103.6, 104.2), (103.6, 88.9)], INK, lw=0.78, ms=4.5, r=0.7)
+    text(106.8, 79.4, r"$g_{\mathrm{spec}}$", 7.8, INK, bold=True)
 
-    # Block merge (+) combining g_attn * Attn + g_spec * Spec -> SwiGLU -> blue 3D Tokens H!
-    op_circle(110.2, 82.8, sym="+", r=1.40, z=13)
-    route([(44.4, 82.8), (50.0, 82.8), (50.0, 76.6), (110.2, 76.6), (110.2, 81.2)], INK, lw=0.72, ms=4.4, r=0.8)
-    route([(101.0, 88.7), (110.2, 88.7), (110.2, 84.4)], INK, lw=0.72, ms=4.4, r=0.6)
+    op_circle(113.0, 80.6, sym="+", r=1.48, z=13)
+    route([(49.8, 80.6), (53.8, 80.6), (53.8, 74.4), (113.0, 74.4), (113.0, 78.9)], INK, lw=0.78, ms=4.6, r=0.8)
+    route([(105.2, 87.2), (113.0, 87.2), (113.0, 82.4)], INK, lw=0.78, ms=4.6, r=0.6)
 
-    rect(105.9, 93.8, 8.6, 8.8, fc=BLUSH, ec=INK, lw=0.62, r=0.4, z=6)
-    text(110.2, 98.2, "SwiGLU", 6.1, INK, bold=True)
-    arrow((110.2, 84.4), (110.2, 93.5), INK, lw=0.68, ms=4.2)
+    rect(107.4, 91.6, 11.2, 9.6, fc="#FFFFFF", ec=INK, lw=0.70, r=0.5, z=6)
+    text(113.0, 96.4, "SwiGLU", 7.4, INK, bold=True)
+    arrow((113.0, 82.4), (113.0, 91.3), INK, lw=0.78, ms=4.5)
 
-    # Clean dashed modulation arrow from Low-rank adaLN (C) supplying (s, sc, g) to SwiGLU & gates (ZERO crossings!)
-    route([(78.75, 116.8), (78.75, 113.0), (102.4, 113.0), (102.4, 98.2), (105.6, 98.2)], "#6B7280", lw=0.58, ms=3.8, ls="--", r=0.6)
-    text(94.5, 111.3, r"$(s, \gamma, g)$", 5.6, SUB)
+    route([(82.2, 114.4), (82.2, 111.0), (104.8, 111.0), (104.8, 96.4), (107.1, 96.4)], "#262B33", lw=0.70, ms=4.2, ls="--", r=0.6)
+    text(95.6, 109.0, r"$(s, \gamma, g)$", 7.0, INK, bold=True)
 
-    iso_cube(104.9, 108.0, 9.6, 9.6, 5, 5, 3, dx=2.6, dy=2.1,
-             cmap_cols=["#FFFFFF", "#D8E8F7", "#8AB8E3", "#2F66A8"], z=9)
-    arrow((110.2, 102.8), (110.2, 106.0), INK, lw=0.68, ms=4.2)
-    text(110.8, 121.0, r"Tokens $\mathcal{H}$", 6.6, INK, bold=True)
+    # Larger 3D isometric Classic Nature Blue Tokens H cube!
+    iso_cube(107.2, 106.2, 10.2, 10.2, 5, 5, 3, dx=2.7, dy=2.2,
+             cmap_cols=["#FFFFFF", "#D8E8F7", "#8AB8E3", "#2F5FA7"], z=9)
+    arrow((113.0, 101.4), (113.0, 104.2), INK, lw=0.78, ms=4.5)
+    text(113.2, 120.2, r"Tokens $\mathcal{H}$", 7.8, INK, bold=True)
 
-    # Clean white space separates SF-DiT Zoom-In & Cross-Grid + Zero-Shot Output (ZERO divider line!)
-
-    # --- Right Half of Panel b (x: 124..179 mm): REAL RRUFF Asymmetric Cross-Grid + Real NIST #80 ---
-    text(151.5, 73.8, "Cross-Grid decoding & conformal output", 7.1, INK, bold=True)
-
-    # Top: REAL RRUFF dawsonite asymmetric-grid spectra on an aligned 0..4,000 cm-1 physical ruler!
-    # Shows Source Raman (150-1,500) -> shaded Overlap vs Extrapolated -> Target IR (402-3,996)!
-    p_cg_top = plotaxis("b_cg_ra", 130.5, 76.2, 48.0, 8.0)
-    p_cg_top.axvspan(402, 1500, color=BUTTER, alpha=0.55, zorder=1)
-    p_cg_top.axvspan(1500, 3996, color="#F3F4F6", alpha=0.85, zorder=1)
-    p_cg_top.plot(rruff_wn_ra, rruff_ra, color=CRIMSON, lw=0.95, zorder=3)
-    p_cg_top.set(xlim=(100, 4050), ylim=(-0.05, 1.15), xticks=[], yticks=[])
+    # --- PANEL D (Right, x: 122.4..179.5 mm): Classic Nature Blue + Crimson + Amber + Larger Bold Fonts! ---
+    p_cg_top = plotaxis("b_cg_ra", 130.6, 69.2, 48.6, 10.8)
+    p_cg_top.axvspan(402, 1500, color=NPG_AMB_BG, alpha=0.88, zorder=1)
+    p_cg_top.axvspan(1500, 3996, color="#F6F7FA", alpha=0.95, zorder=1)
+    p_cg_top.plot(rruff_wn_ra, rruff_ra, color=NPG_RED, lw=1.05, zorder=3)
+    p_cg_top.axvline(1500, color=NPG_AMB, lw=0.68, ls="--", zorder=4)
+    p_cg_top.set(xlim=(100, 4050), ylim=(-0.05, 1.44), xticks=[], yticks=[])
     p_cg_top.spines["left"].set_visible(False)
-    p_cg_top.spines["bottom"].set_color("#9CA3AF")
-    p_cg_top.spines["bottom"].set_linewidth(0.45)
-    p_cg_top.text(0.08, 0.94, "RRUFF Raman (150–1,500)", transform=p_cg_top.transAxes,
-                  ha="left", va="top", fontsize=5.3, color=CRIMSON, weight="bold")
-    p_cg_top.text(0.70, 0.52, "Unobserved in source", transform=p_cg_top.transAxes,
-                  ha="center", va="center", fontsize=5.2, color=SUB, style="italic")
+    p_cg_top.spines["bottom"].set_color(INK)
+    p_cg_top.spines["bottom"].set_linewidth(0.55)
+    p_cg_top.text(0.015, 0.96, r"150–1,500 cm$^{-1}$", transform=p_cg_top.transAxes,
+                  ha="left", va="top", fontsize=5.55, color=NPG_RED, weight="bold")
+    p_cg_top.text(0.70, 0.54, "Unobserved in source", transform=p_cg_top.transAxes,
+                  ha="center", va="center", fontsize=6.3, color=INK, style="italic", weight="bold")
+    text(127.0, 74.6, "Raman", 7.2, NPG_RED, bold=True, rotation=90)
 
-    p_cg_bot = plotaxis("b_cg_ir", 130.5, 86.2, 48.0, 8.2)
-    p_cg_bot.axvspan(402, 1500, color=BUTTER, alpha=0.55, zorder=1)
-    p_cg_bot.axvspan(1500, 3996, color="#EAF2FA", alpha=0.75, zorder=1)
-    p_cg_bot.plot(rruff_wn_ir, rruff_ir, color=NAVY, lw=0.95, zorder=3)
-    p_cg_bot.set(xlim=(100, 4050), ylim=(-0.05, 1.15), xticks=[500, 1500, 2500, 3500], yticks=[])
+    p_cg_bot = plotaxis("b_cg_ir", 130.6, 83.2, 48.6, 11.2)
+    p_cg_bot.axvspan(402, 1500, color=NPG_AMB_BG, alpha=0.88, zorder=1)
+    p_cg_bot.axvspan(1500, 3996, color=BLU_BG, alpha=0.88, zorder=1)
+    p_cg_bot.plot(rruff_wn_ir, rruff_ir, color=BLU_DK, lw=1.05, zorder=3)
+    p_cg_bot.axvline(1500, color=BLU_DK, lw=0.68, ls="--", zorder=4)
+    p_cg_bot.set(xlim=(100, 4050), ylim=(-0.05, 1.50), xticks=[500, 1500, 2500, 3500], yticks=[])
     p_cg_bot.spines["left"].set_visible(False)
     p_cg_bot.spines["bottom"].set_color(INK)
-    p_cg_bot.spines["bottom"].set_linewidth(0.50)
-    p_cg_bot.tick_params(labelsize=5.4, length=1.3, pad=0.8)
-    p_cg_bot.text(0.57, 0.78, "Extrapolated IR\n(402–3,996)", transform=p_cg_bot.transAxes,
-                  ha="center", va="top", fontsize=5.1, color=NAVY, weight="bold")
-    # Clean bridging cross-attention arrows in the 2.0 mm gap from Raman overlap into extrapolated IR!
-    for xa_c, xb_c in [(138.0, 141.0), (143.0, 154.0), (146.5, 166.0)]:
-        arrow((xa_c, 84.3), (xb_c, 86.6), INK, lw=0.48, ms=3.0, z=15)
-    text(124.2, 85.2, "Grid", 6.0, SUB, rotation=90)
+    p_cg_bot.spines["bottom"].set_linewidth(0.60)
+    p_cg_bot.tick_params(labelsize=6.5, length=1.5, pad=1.0)
+    p_cg_bot.text(0.20, 0.96, "Overlap", transform=p_cg_bot.transAxes,
+                  ha="center", va="top", fontsize=6.1, color=NPG_AMB, weight="bold")
+    p_cg_bot.text(0.68, 0.96, "Extrapolated IR (402–3,996)", transform=p_cg_bot.transAxes,
+                  ha="center", va="top", fontsize=6.1, color=BLU_DK, weight="bold")
+    text(127.0, 88.8, "IR", 7.2, BLU_DK, bold=True, rotation=90)
 
-    # Bottom: Real unseen NIST #80 zero-shot TTPE Raman prediction + 95% u_FP conformal band
-    p_nist = plotaxis("b_nist_pred", 130.5, 98.8, 48.0, 19.2)
+    # Crisp bridging cross-attention arrows in Classic Nature Blue!
+    for xa_c, xb_c in [(138.0, 139.8), (142.2, 152.5), (145.4, 167.2)]:
+        ax_top.add_patch(FancyArrowPatch(
+            (xa_c, 80.1 + y_sh[0]), (xb_c, 82.8 + y_sh[0]),
+            arrowstyle="-|>", color=BLU_DK, lw=0.80, mutation_scale=4.2,
+            connectionstyle="arc3,rad=0.05", zorder=65, clip_on=False,
+        ))
+
+    # Bottom of Panel d: Real unseen NIST #80 + GENUINE locally adaptive 95% u_FP band (Classic Nature Blue!)
+    p_nist = plotaxis("b_nist_pred", 130.6, 99.6, 48.6, 18.4)
     mk_o = (wn_nist >= 920) & (wn_nist <= 1780)
-    wn_o, yt_o, yp_o = wn_nist[mk_o], dft_ra_u[mk_o], pred_ttpe_u[mk_o]
-    p_nist.fill_between(wn_o, np.clip(yp_o - 0.048, 0, 1.05), np.clip(yp_o + 0.048, 0, 1.05),
-                        color=SKY, alpha=0.85, zorder=2, label=r"95% $u_{\mathrm{FP}}$")
-    p_nist.plot(wn_o, yt_o, color=INK, lw=0.85, zorder=3, label="True")
-    p_nist.plot(wn_o, yp_o, color=NAVY, lw=1.15, zorder=4, label="Pred")
-    p_nist.set(xlim=(920, 1780), ylim=(-0.03, 1.15), xticks=[1000, 1350, 1700], yticks=[0, 0.5, 1.0])
-    p_nist.tick_params(labelsize=6.0, length=1.5, pad=1.0)
-    p_nist.text(0.98, 0.96, f"NIST #80 · R² = {r2_ex:.2f}", transform=p_nist.transAxes,
-                ha="right", va="top", fontsize=6.1, color=NAVY, weight="bold")
-    p_nist.legend(loc="upper left", ncol=3, fontsize=5.2, handlelength=1.0, columnspacing=0.6,
-                  handletextpad=0.3, borderaxespad=0.15, frameon=False)
-    # Crisp ChemDraw 2D structure of NIST #80 (1-phenylethyl acetate) in open upper-right space!
-    draw_chemdraw_mol(mol_n80, 165.2, 106.8, target_w=17.4, target_h=7.6, fs_el=5.3, lw_bond=0.62, z=14)
-    text(154.5, 123.2, "Wavenumber (cm⁻¹)", 6.4, INK)
-    text(124.2, 108.5, "Int.", 6.4, INK, rotation=90)
+    wn_o, yt_o, yp_o, hw_o = wn_nist[mk_o], dft_ra_u[mk_o], pred_ttpe_u[mk_o], hw_80[mk_o]
+    p_nist.fill_between(wn_o, np.clip(yp_o - hw_o, 0.0, 1.05), np.clip(yp_o + hw_o, 0.0, 1.05),
+                        color=BLU_LT, alpha=0.88, zorder=2, label=r"95% $u_{\mathrm{FP}}$")
+    p_nist.plot(wn_o, yt_o, color=INK, lw=0.88, zorder=3, label="True")
+    p_nist.plot(wn_o, yp_o, color=BLU_DK, lw=1.25, zorder=4, label="Pred")
+    p_nist.set(xlim=(920, 1780), ylim=(-0.03, 1.26), xticks=[1000, 1350, 1700], yticks=[0, 0.5, 1.0])
+    p_nist.tick_params(labelsize=6.7, length=1.6, pad=1.0)
+    p_nist.text(0.98, 0.80, f"NIST #80 · R² = {r2_ex:.2f}", transform=p_nist.transAxes,
+                ha="right", va="top", fontsize=6.9, color=BLU_DK, weight="bold")
+    p_nist.legend(loc="upper center", bbox_to_anchor=(0.48, 1.05), ncol=3, fontsize=6.0, handlelength=1.0, columnspacing=0.75,
+                  handletextpad=0.30, borderaxespad=0.05, frameon=False)
+    draw_chemdraw_mol(mol_n80, 165.4, 110.2, target_w=17.0, target_h=7.2, fs_el=5.6, lw_bond=0.68, z=14)
+    text(154.9, 123.6, "Wavenumber (cm⁻¹)", 7.4, INK, bold=True)
+    text(124.2, 108.8, "Int.", 7.4, INK, bold=True, rotation=90)
 
     # =========================================================================
-    # PANEL C (y: 128..192 mm): Pure Open White Paper — Shifted Cleanly Up, ZERO Gray Dividers!
+    # PANEL E (Left, x: 0.5..104.5 mm) & PANEL F (Right, x: 106.5..180 mm)
+    # Clean bold letters e & f ONLY (11.5 pt, NO top titles, NO (i)/(ii) text!),
+    # visual separation via two crisp subtle rounded zones, enlarged bold fonts!
     # =========================================================================
-    heading(0.5, 128.5, "c", "Downstream molecular tasks and multi-benchmark performance overview")
+    text(0.5, 129.4, "e", 11.5, INK, ha="left", bold=True, z=25)
+    text(107.2, 129.4, "f", 11.5, INK, ha="left", bold=True, z=25)
 
-    # Row (i): Structure-free molecular property prediction — shifted cleanly UP directly under heading c!
-    text(2.2, 134.8, "(i) Structure-free property prediction (real NIST FT-IR, n = 481)", 6.9, INK, ha="left", bold=True)
+    # --- Top workflow inside Panel e (pure open white paper, ZERO shaded boxes!) ---
+    # Sleek left micro-pipeline (VibraFM matching Panel a's clean matte gray + black bold text!)
+    rect(3.4, 134.8, 17.8, 6.2, fc="#E2E5EA", ec="#374151", lw=0.72, r=0.8, z=5)
+    text(12.3, 137.9, "VibraFM", 7.3, INK, bold=True)
+    arrow((12.3, 141.2), (12.3, 144.2), INK, lw=0.72, ms=4.2)
+    token_bar_h(4.2, 144.4, 16.2, 4.0, 6, ["#A6CEE3", "#6BAED6", "#3182BD", "#9ECAE1", "#6BAED6", "#2171B5"], z=6)
+    arrow((12.3, 148.6), (12.3, 151.4), INK, lw=0.72, ms=4.2)
+    rect(4.6, 151.6, 15.4, 5.8, fc=BUTTER, ec=INK, lw=0.65, r=0.6, z=5)
+    text(12.3, 154.5, "Ridge", 7.2, INK, bold=True)
+    arrow((20.2, 154.5), (24.0, 146.0), INK, lw=0.74, ms=4.4, rad=0.14)
 
-    # Sleek compact stacked vertical micro-pipeline on far-left (Navy brand anchor matching Panel a & radar!)
-    rect(2.5, 138.0, 17.5, 5.2, fc="#2F5FA7", ec="#1D447E", lw=0.62, r=0.5, z=5)
-    text(11.25, 140.6, "VibraFM", 6.2, "white", bold=True)
-    arrow((11.25, 143.4), (11.25, 145.9), INK, lw=0.65, ms=3.8)
-    token_bar_h(3.4, 146.1, 15.7, 3.5, 6, ["#A6CEE3", "#6BAED6", "#3182BD", "#9ECAE1", "#6BAED6", "#2171B5"], z=6)
-    arrow((11.25, 149.8), (11.25, 152.2), INK, lw=0.65, ms=3.8)
-    rect(4.0, 152.4, 14.5, 5.0, fc=BUTTER, ec=INK, lw=0.58, r=0.5, z=5)
-    text(11.25, 154.9, "Ridge", 6.1, INK, bold=True)
-    arrow((18.8, 154.9), (23.2, 147.0), INK, lw=0.68, ms=4.2, rad=0.14)
-
-    # THREE continuous physicochemical descriptors (Fsp³, TPSA, logP)
+    # THREE enlarged continuous physicochemical scatter plots (Fsp³, TPSA, logP)
     prop_3 = [
         ("Fsp3", "Fsp³",      (-0.08, 1.08), [0, 0.5, 1.0]),
         ("TPSA", "TPSA (Å²)", (-12.0, 118.0), [0, 50, 100]),
         ("logP", "logP",      (-1.2, 7.4),    [0, 3, 6]),
     ]
     for j, (key, plab, lim, ticks) in enumerate(prop_3):
-        xx_s = 30.6 + 25.8 * j
-        ps = plotaxis(f"c_sc_{j}", xx_s, 137.4, 19.8, 17.6)
+        xx_s = 32.4 + 24.0 * j
+        ps = plotaxis(f"c_sc_{j}", xx_s, 133.8, 19.0, 19.0)
         yt, yp, r2_p = sc_cache[f"true_{key}"], sc_cache[f"pred_{key}"], float(sc_cache[f"r2_{key}"])
-        ps.scatter(yt, yp, s=4.8, c=NAVY, alpha=0.44, linewidths=0, zorder=2)
-        ps.plot(lim, lim, color=INK, lw=0.60, ls="--", zorder=3)
+        ps.scatter(yt, yp, s=5.2, c=NAVY, alpha=0.46, linewidths=0, zorder=2)
+        ps.plot(lim, lim, color=INK, lw=0.68, ls="--", zorder=3)
         ps.set(xlim=lim, ylim=lim, xticks=ticks, yticks=ticks)
-        ps.tick_params(labelsize=5.7, length=1.4, pad=0.8)
+        ps.tick_params(labelsize=6.2, length=1.6, pad=0.9)
         ps.text(0.05, 0.96, f"{plab}\nR² = {r2_p:.2f}", transform=ps.transAxes,
-                ha="left", va="top", fontsize=5.8, color=INK, weight="bold")
-    text(25.0, 146.2, "Predicted", 5.9, INK, rotation=90)
-    text(66.3, 159.0, "Reference", 5.9, INK)
+                ha="left", va="top", fontsize=6.5, color=INK, weight="bold", linespacing=1.08)
+    text(26.2, 143.3, "Predicted", 6.9, INK, bold=True, rotation=90)
+    text(66.0, 158.0, "Reference", 6.9, INK, bold=True)
 
-    # Row (ii): Closed-loop structure elucidation — shifted cleanly UP, ZERO divider line!
-    text(2.2, 164.2, r"(ii) Closed-loop isomer elucidation (zero-shot real NIST $\mathrm{C_{10}H_{12}O_2}$)", 6.9, INK, ha="left", bold=True)
+    # Subtle whisper-thin dashed hairline separating top & bottom workflows (ZERO shaded boxes, ZERO extra text!)
+    line([(3.0, 161.8), (102.0, 161.8)], "#D5DCE6", lw=0.70, ls="--", z=3)
 
-    # Compact dual-view gate workflow (dark crisp lambda!)
-    rect(2.5, 168.8, 12.0, 5.8, fc=BLUSH, ec=INK, lw=0.58, r=0.4, z=5)
-    text(8.5, 171.7, r"Direct $x_s$", 6.0, INK)
-    rect(2.5, 178.2, 12.0, 5.8, fc=SKY, ec=INK, lw=0.58, r=0.4, z=5)
-    text(8.5, 181.1, r"Virtual $\hat{y}_t$", 6.0, INK)
-    rect(18.1, 172.0, 12.8, 8.8, fc=SAGE, ec=INK, lw=0.64, r=0.6, z=5)
-    text(24.5, 174.9, "Gate", 6.2, INK, bold=True)
-    text(24.5, 178.7, r"$\lambda(u_{\mathrm{FP}})$", 6.4, "#0C4440", bold=True)
-    arrow((14.8, 171.7), (17.8, 174.8), CRIMSON, lw=0.68, ms=4.0)
-    arrow((14.8, 181.1), (17.8, 178.0), NAVY, lw=0.68, ms=4.0)
-    arrow((31.2, 176.4), (34.7, 176.4), INK, lw=0.72, ms=4.4)
+    # --- Bottom workflow inside Panel e (pure open white paper, ZERO shaded boxes!) ---
+    rect(3.4, 167.2, 13.6, 6.6, fc=NPG_RED_BG, ec=INK, lw=0.65, r=0.5, z=5)
+    text(10.2, 170.5, r"Direct $x_s$", 6.9, INK, bold=True)
+    rect(3.4, 178.4, 13.6, 6.6, fc=BLU_LT, ec=INK, lw=0.65, r=0.5, z=5)
+    text(10.2, 181.7, r"Virtual $\hat{y}_t$", 6.9, INK, bold=True)
+    rect(20.0, 171.2, 13.8, 9.8, fc=SAGE, ec=INK, lw=0.68, r=0.6, z=5)
+    text(26.9, 174.4, "Gate", 7.1, INK, bold=True)
+    text(26.9, 178.6, r"$\lambda(u_{\mathrm{FP}})$", 7.2, "#0C4440", bold=True)
+    arrow((17.2, 170.5), (19.7, 174.2), CRIMSON, lw=0.76, ms=4.2)
+    arrow((17.2, 181.7), (19.7, 177.8), NAVY, lw=0.76, ms=4.2)
+    arrow((34.0, 176.1), (37.2, 176.1), INK, lw=0.78, ms=4.5)
 
-    # Horizontal cosine bar chart with "Cosine sim." neatly INSIDE
-    p_ret = plotaxis("c_ret_bars", 38.7, 167.2, 26.8, 19.2)
+    # Enlarged horizontal cosine bar chart
+    p_ret = plotaxis("c_ret_bars", 41.2, 165.4, 24.8, 21.8)
     scores = [0.524, 0.043, -0.063]
     y_pos = [2, 1, 0]
-    p_ret.axvline(0.0, color=INK, lw=0.58, zorder=3)
-    p_ret.barh(y_pos, scores, height=0.52, color=[NAVY, "#C8CFD7", "#C8CFD7"], edgecolor=INK, linewidth=0.48, zorder=4)
-    p_ret.set(xlim=(-0.14, 0.72), ylim=(-0.55, 2.55), xticks=[0.0, 0.3, 0.6], yticks=y_pos)
-    p_ret.set_yticklabels(["#1", "#2", "#3"], fontsize=6.5, fontweight="bold")
+    p_ret.axvline(0.0, color=INK, lw=0.65, zorder=3)
+    p_ret.barh(y_pos, scores, height=0.54, color=[NAVY, "#C8CFD7", "#C8CFD7"], edgecolor=INK, linewidth=0.55, zorder=4)
+    p_ret.set(xlim=(-0.15, 0.78), ylim=(-0.55, 2.55), xticks=[0.0, 0.3, 0.6], yticks=y_pos)
+    p_ret.set_yticklabels(["#1", "#2", "#3"], fontsize=7.3, fontweight="bold")
     p_ret.get_yticklabels()[0].set_color(NAVY)
     p_ret.spines["left"].set_visible(False)
-    p_ret.tick_params(axis="y", length=0, pad=2.2)
-    p_ret.tick_params(axis="x", labelsize=5.8, length=1.4, pad=0.9)
-    p_ret.text(0.545, 2.0, "+0.52", va="center", ha="left", fontsize=6.0, color=NAVY, weight="bold")
-    p_ret.text(0.068, 1.0, "+0.04", va="center", ha="left", fontsize=5.7, color=SUB)
-    p_ret.text(0.025, 0.0, "−0.06", va="center", ha="left", fontsize=5.7, color=SUB)
-    p_ret.text(0.98, 0.08, "Cosine sim.", transform=p_ret.transAxes, ha="right", va="bottom",
-               fontsize=5.9, color=INK, style="italic")
+    p_ret.tick_params(axis="y", length=0, pad=2.4)
+    p_ret.tick_params(axis="x", labelsize=6.4, length=1.6, pad=1.0)
+    p_ret.text(0.548, 2.0, "+0.52", va="center", ha="left", fontsize=6.8, color=NAVY, weight="bold")
+    p_ret.text(0.068, 1.0, "+0.04", va="center", ha="left", fontsize=6.4, color=INK, weight="bold")
+    p_ret.text(0.032, 0.0, "−0.06", va="center", ha="left", fontsize=6.4, color=INK, weight="bold")
+    p_ret.text(0.99, 0.05, "Cosine sim.", transform=p_ret.transAxes, ha="right", va="bottom",
+               fontsize=6.5, color=INK, style="italic", weight="bold")
 
-    # 3 LARGE, evenly spaced ChemDraw 2D isomers
-    for m2d, cy_m, is_top in [(mol_n80, 170.6, True), (mol_iso2, 177.8, False), (mol_iso3, 185.0, False)]:
+    # 3 LARGE crisp ChemDraw 2D isomers
+    for m2d, cy_m, is_top in [(mol_n80, 169.4, True), (mol_iso2, 177.6, False), (mol_iso3, 185.8, False)]:
         if is_top:
-            rect(68.7, cy_m - 3.4, 33.8, 6.8, fc="#EAF2FA", ec=NAVY, lw=0.58, r=0.5, z=3)
-            text(96.7, cy_m, "Top-1", 5.9, NAVY, bold=True, z=8)
-        draw_chemdraw_mol(m2d, 80.7, cy_m, target_w=19.2, target_h=6.3, fs_el=5.5, lw_bond=0.66, z=10)
+            rect(68.2, cy_m - 3.9, 33.4, 7.8, fc="#EAF2FA", ec=NAVY, lw=0.65, r=0.6, z=3)
+            text(95.4, cy_m, "Top-1", 6.8, NAVY, bold=True, z=8)
+        draw_chemdraw_mol(m2d, 79.8, cy_m, target_w=19.2, target_h=6.8, fs_el=5.8, lw_bond=0.70, z=10)
 
-    # --- RIGHT RADAR (x: 109..179 mm) — Shifted cleanly UP directly under heading c, ZERO gray box/bars! ---
+    # --- PANEL F (Right, x: 107..180 mm): Radar Chart with Enlarged Bold Typography! ---
     radar_specs = [
         ("QM9S",           0.967, 0.940, 0.928),
         ("ViBench\nIR→Ra", 0.859, 0.843, 0.692),
@@ -727,25 +751,26 @@ def build_goldstandard_fig1():
     ]
     N_ax = len(radar_specs)
     angles = np.linspace(np.pi / 2.0, np.pi / 2.0 - 2.0 * np.pi, N_ax, endpoint=False)
-    rcx, rcy, r_max = 141.0, 158.0, 22.0
+    rcx, rcy, r_max = 143.2, 159.4, 21.6
+    rcy_s = rcy + y_sh[0]
 
     for rv, fc_ring in [(1.00, "#F6F8FB"), (0.75, "white"), (0.50, "#F6F8FB"), (0.25, "white")]:
-        ax.add_patch(Circle((rcx, rcy), rv * r_max, fc=fc_ring, ec="#D1D7E0", lw=0.48, zorder=2))
+        ax.add_patch(Circle((rcx, rcy_s), rv * r_max, fc=fc_ring, ec="#D1D7E0", lw=0.52, zorder=2))
     for a in angles:
-        line([(rcx, rcy), (rcx + r_max * np.cos(a), rcy - r_max * np.sin(a))], "#D1D7E0", lw=0.45, z=3)
+        line([(rcx, rcy), (rcx + r_max * np.cos(a), rcy - r_max * np.sin(a))], "#D1D7E0", lw=0.48, z=3)
 
     ang_tk = np.deg2rad(67.5)
     for rv in [0.50, 1.00]:
         text(rcx + rv * r_max * np.cos(ang_tk), rcy - rv * r_max * np.sin(ang_tk),
-             f"{rv:.1f}", 5.3, "#6E7782", ha="center", z=5)
+             f"{rv:.1f}", 6.2, "#4B5563", ha="center", bold=True, z=5)
 
     for vals_idx, col_p, al_f, lw_p, ls_p, ms_p, z_p in [
-        (3, RAD_BASE, 0.10, 0.95, "--", 1.9, 5),
-        (2, RAD_SOTA, 0.12, 1.25, "-",  2.2, 6),
-        (1, RAD_VT,   0.18, 1.70, "-",  2.8, 7),
+        (3, RAD_BASE, 0.10, 1.05, "--", 2.0, 5),
+        (2, RAD_SOTA, 0.12, 1.35, "-",  2.3, 6),
+        (1, RAD_VT,   0.18, 1.85, "-",  2.9, 7),
     ]:
         pts = [(rcx + radar_specs[i][vals_idx] * r_max * np.cos(angles[i]),
-                rcy - radar_specs[i][vals_idx] * r_max * np.sin(angles[i])) for i in range(N_ax)]
+                rcy_s - radar_specs[i][vals_idx] * r_max * np.sin(angles[i])) for i in range(N_ax)]
         ax.add_patch(Polygon(pts, closed=True, fc=col_p, ec="none", alpha=al_f, zorder=z_p))
         ax.add_patch(Polygon(pts, closed=True, fc="none", ec=col_p, lw=lw_p, ls=ls_p, zorder=z_p + 0.3))
         for px_i, py_i in pts:
@@ -754,42 +779,45 @@ def build_goldstandard_fig1():
     for i, (lbl, v_vt, _, _) in enumerate(radar_specs):
         a = angles[i]
         ca, sa = np.cos(a), np.sin(a)
-        r_lbl = r_max + (1.5 if abs(sa) > 0.9 else (1.4 if abs(ca) > 0.9 else 1.8))
+        r_lbl = r_max + (1.6 if abs(sa) > 0.9 else (1.4 if abs(ca) > 0.9 else 1.8))
         lx_i = rcx + r_lbl * ca
         ly_i = rcy - r_lbl * sa
         ha_i = "center" if abs(ca) < 0.2 else ("left" if ca > 0 else "right")
         va_i = "bottom" if sa > 0.85 else ("top" if sa < -0.85 else "center")
         if va_i == "bottom":
-            text(lx_i, ly_i - 1.5, f"{lbl}  ", 6.3, INK, ha="right", va="center", bold=True, z=12)
-            text(lx_i, ly_i - 1.5, f"{v_vt:.2f}", 6.3, RAD_VT, ha="left", va="center", bold=True, z=12)
+            text(lx_i, ly_i - 1.6, f"{lbl}  ", 7.1, INK, ha="right", va="center", bold=True, z=12)
+            text(lx_i, ly_i - 1.6, f"{v_vt:.2f}", 7.1, RAD_VT, ha="left", va="center", bold=True, z=12)
         elif va_i == "top":
-            text(lx_i + 1.8, ly_i + 1.3, f"{lbl} ", 6.3, INK, ha="right", va="center", bold=True, z=12)
-            text(lx_i + 2.2, ly_i + 1.3, f"{v_vt:.2f}", 6.3, RAD_VT, ha="left", va="center", bold=True, z=12)
+            text(lx_i + 1.8, ly_i + 1.5, f"{lbl} ", 7.1, INK, ha="right", va="center", bold=True, z=12)
+            text(lx_i + 2.2, ly_i + 1.5, f"{v_vt:.2f}", 7.1, RAD_VT, ha="left", va="center", bold=True, z=12)
         else:
             if "\n" in lbl:
                 l1, l2 = lbl.split("\n")
-                text(lx_i, ly_i - 2.2, l1, 6.2, INK, ha=ha_i, va="center", bold=True, z=12)
-                text(lx_i, ly_i + 0.0, l2, 6.2, INK, ha=ha_i, va="center", bold=True, z=12)
-                text(lx_i, ly_i + 2.3, f"{v_vt:.2f}", 6.2, RAD_VT, ha=ha_i, va="center", bold=True, z=12)
+                text(lx_i, ly_i - 2.4, l1, 6.9, INK, ha=ha_i, va="center", bold=True, z=12)
+                text(lx_i, ly_i + 0.0, l2, 6.9, INK, ha=ha_i, va="center", bold=True, z=12)
+                text(lx_i, ly_i + 2.5, f"{v_vt:.2f}", 6.9, RAD_VT, ha=ha_i, va="center", bold=True, z=12)
             else:
-                text(lx_i, ly_i - 1.1, lbl, 6.3, INK, ha=ha_i, va="center", bold=True, z=12)
-                text(lx_i, ly_i + 1.3, f"{v_vt:.2f}", 6.3, RAD_VT, ha=ha_i, va="center", bold=True, z=12)
+                text(lx_i, ly_i - 1.2, lbl, 7.0, INK, ha=ha_i, va="center", bold=True, z=12)
+                text(lx_i, ly_i + 1.4, f"{v_vt:.2f}", 7.0, RAD_VT, ha=ha_i, va="center", bold=True, z=12)
 
-    # Larger, crisp 6.2pt bottom legend aligned cleanly with bottom row of Left (ii)!
-    leg_y = 188.2
+    # Larger bold legend aligned cleanly with bottom of Panel e!
+    leg_y = 189.2
     for lx_l, col_l, ls_l, lbl_l in [
-        (108.4, RAD_VT,   "-",  "VibraFM"),
-        (130.5, RAD_SOTA, "-",  "Public SOTA"),
-        (156.2, RAD_BASE, "--", "Vib2Mol/Raw"),
+        (106.8, RAD_VT,   "-",  "VibraFM"),
+        (129.8, RAD_SOTA, "-",  "Public SOTA"),
+        (157.8, RAD_BASE, "--", "Vib2Mol/Raw"),
     ]:
-        line([(lx_l, leg_y), (lx_l + 3.4, leg_y)], col_l, lw=1.55 if col_l == RAD_VT else 1.20, ls=ls_l, z=12)
-        ax.add_patch(Circle((lx_l + 1.7, leg_y), 0.58, fc=col_l, ec="none", zorder=13))
-        text(lx_l + 4.4, leg_y, lbl_l, 6.2, INK, ha="left", bold=(col_l == RAD_VT), z=12)
+        line([(lx_l, leg_y), (lx_l + 3.4, leg_y)], col_l, lw=1.70 if col_l == RAD_VT else 1.30, ls=ls_l, z=12)
+        ax.add_patch(Circle((lx_l + 1.7, leg_y + y_sh[0]), 0.62, fc=col_l, ec="none", zorder=13))
+        text(lx_l + 4.3, leg_y, lbl_l, 6.9, INK, ha="left", bold=True, z=12)
 
     for ext, dpi in [("png", 300), ("pdf", 600), ("svg", 300)]:
-        out_p = OUT_DIR / f"fig1_goldstandard_v3.{ext}"
+        out_p = OUT_DIR / f"fig1_architecture_v3.{ext}"
         fig.savefig(out_p, dpi=dpi, bbox_inches="tight", pad_inches=0.04)
         print(f"Saved {out_p}", flush=True)
+    prev = Path("/inspire/qb-ilm2/project/cq-scientific-cooperation-zone/26058-1/.gemini/antigravity-cli/brain/e28e4bce-be50-4e50-a291-becb6a16c9b1/scratch/fig1_latex_final_preview.png")
+    fig.savefig(prev, dpi=300, bbox_inches="tight", pad_inches=0.04)
+    print(f"Saved preview {prev}", flush=True)
     plt.close(fig)
 
 
